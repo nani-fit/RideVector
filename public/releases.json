@@ -1,5 +1,30 @@
 [
   {
+    "id": "your-workspace-your-way",
+    "date": "2026-11-28",
+    "title": "Your workspace, your way.",
+    "summary": "Put your favorite sections first and get a guided introduction to RideVector.",
+    "area": "Workspace & getting started",
+    "visual": "journal",
+    "changes": [
+      {
+        "type": "new",
+        "title": "Arrange your sections",
+        "text": "Choose Arrange sections on Overview, Training or Connections. Drag a section by its handle to reorder it, or use the earlier/later buttons and keyboard arrows, Home or End. Overview chart cards can move individually, and tiles can be reordered within their rows. Orders are saved privately to your account and restored across sign-ins. Restore default order returns your workspace to its starting arrangement."
+      },
+      {
+        "type": "new",
+        "title": "A friendly first-sign-in guide",
+        "text": "A six-step walkthrough introduces imports and connections, dashboard metrics, workout details, Training, races, coaching and layout customization. It appears the first time a signed-in account uses this feature, including existing accounts once. Go back, skip, or close with Escape; your account remembers completion or dismissal. Reopen it anytime with How to use RideVector."
+      },
+      {
+        "type": "improved",
+        "title": "Controls that work wherever you train",
+        "text": "The arrangement handles support mouse and touch, with move buttons and keyboard controls as alternatives. Layout and guide preferences remain separate from ride data and training calculations. Save failures show a retry action instead of claiming the order was saved; switching accounts clears the previous workspace."
+      }
+    ]
+  },
+  {
     "id": "multisport-training",
     "date": "2026-11-27",
     "title": "Bring the rest of your training.",

@@ -21,6 +21,11 @@
         "type": "improved",
         "title": "Controls that work wherever you train",
         "text": "The arrangement handles support mouse and touch, with move buttons and keyboard controls as alternatives. Layout and guide preferences remain separate from ride data and training calculations. Save failures show a retry action instead of claiming the order was saved; switching accounts clears the previous workspace."
+      },
+      {
+        "type": "new",
+        "title": "Terms and privacy, easy to find",
+        "text": "RideVector now has a public Terms of Service page at /terms, alongside its existing Privacy Policy at /privacy. Both pages link to each other and the app includes links to both. Read them without signing in, including from the installed app’s public offline pages."
       }
     ]
   },

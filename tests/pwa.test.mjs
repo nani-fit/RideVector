@@ -5,7 +5,7 @@ import {test} from 'node:test';
 const root=new URL('../public/',import.meta.url),worker=fs.readFileSync(new URL('sw.js',root),'utf8');
 function harness(){
  const handlers={},reads=[],writes=[],removed=[];let network=true,activated=0;
- const values=new Map(['/offline.html','/install.html','/releases.html','/privacy.html','/style.css'].map(path=>[path,new Response(path)]));
+ const values=new Map(['/offline.html','/install.html','/releases.html','/privacy.html','/terms.html','/style.css'].map(path=>[path,new Response(path)]));
  const cache={addAll:async paths=>writes.push(...paths),match:async path=>{reads.push(path);return values.get(path)?.clone();}};
  const self={location:{origin:'https://ridevector.app'},addEventListener:(name,fn)=>handlers[name]=fn,skipWaiting:()=>activated++};
  const context={self,URL,Response,caches:{open:async()=>cache,keys:async()=>['ridevector-public-old','unrelated-cache'],delete:async key=>removed.push(key)},fetch:async request=>{if(!network)throw Error('Offline');return new Response('network:'+request.url);}};
@@ -17,7 +17,7 @@ test('manifest identity, opaque icons, and public offline assets are ready',asyn
  const manifest=JSON.parse(fs.readFileSync(new URL('manifest.webmanifest',root)));assert.equal(manifest.display,'standalone');assert.equal(manifest.scope,'/');assert.equal(manifest.id,'/');assert.ok(manifest.icons.some(i=>i.purpose==='maskable'));
  for(const size of [180,192,512]){const png=fs.readFileSync(new URL('icons/icon-'+size+'.png',root));assert.equal(png.readUInt32BE(16),size);assert.equal(png.readUInt32BE(20),size);}
  const h=harness();let installing;h.handlers.install({waitUntil:promise=>installing=promise});await installing;
- assert.ok(h.writes.includes('/offline.html'));assert.ok(h.writes.includes('/releases.html'));assert.ok(!h.writes.includes('/'));assert.ok(!h.writes.includes('/index.html'));assert.ok(!h.writes.some(p=>p.startsWith('/api/')||p.includes('supabase')));
+ assert.ok(h.writes.includes('/offline.html'));assert.ok(h.writes.includes('/releases.html'));assert.ok(h.writes.includes('/terms.html'));assert.ok(!h.writes.includes('/'));assert.ok(!h.writes.includes('/index.html'));assert.ok(!h.writes.some(p=>p.startsWith('/api/')||p.includes('supabase')));
  for(const path of h.writes)assert.ok(fs.existsSync(new URL(path.slice(1),root)),path+' missing');
  assert.equal(h.activated(),0);
 });
@@ -32,6 +32,7 @@ test('offline dashboard uses a public fallback; public guides work; queries are 
  assert.equal(await (await h.request('/?source=homescreen',{navigate:true})).text(),'/offline.html');
  assert.equal(await (await h.request('/releases',{navigate:true})).text(),'/releases.html');
  assert.equal(await (await h.request('/install',{navigate:true})).text(),'/install.html');
+ assert.equal(await (await h.request('/terms',{navigate:true})).text(),'/terms.html');
  assert.equal(await (await h.request('/releases?token=synthetic',{navigate:true})).text(),'/offline.html');
  assert.equal(await (await h.request('/style.css')).text(),'/style.css');assert.equal(h.writes.length,0);
 });

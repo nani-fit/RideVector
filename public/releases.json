@@ -26,6 +26,11 @@
         "type": "new",
         "title": "Preview a calmer RideVector",
         "text": "Try Refreshed opens a quieter layout across Overview, My rides, Coach, Training, My Races and Connections. Page sections keep the next action visible, with supporting details and extra metrics available on demand. Subtle transitions respect reduced-motion settings, and light/dark themes and section arrangement remain available. Use Classic returns to the familiar interface immediately. This optional preview is browser-specific; existing training data and calculations are unchanged."
+      },
+      {
+        "type": "improved",
+        "title": "Every workout on your Training calendar",
+        "text": "Recorded running, functional strength, elliptical and other non-cycling workouts now appear automatically on their local calendar date. Cycling is green and other workouts are blue, with text labels and a legend. Select a day to see each workout’s sport, duration and available metrics, then open its name for details. Matching source copies follow Training history’s grouping. Available in Classic and Refreshed; cycling totals and planning remain unchanged."
       }
     ]
   },

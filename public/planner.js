@@ -34,9 +34,10 @@ export function personalRecords(rides,now=new Date()){
  const bestWeek=[...weeks.values()].filter(w=>w.distance>0).sort((a,b)=>b.distance-a.distance||a.date.localeCompare(b.date))[0]||null;
  return {distance:best('distance_m'),elevation:best('elevation_m'),duration:best('duration_s'),week:bestWeek};
 }
-export function dayEvents(key,rides,races,sessions,includeArchived=false){
+export function dayEvents(key,rides,races,sessions,includeArchived=false,workouts=[]){
  return {
   rides:rides.filter(r=>dateKey(r.started_at)===key),
+  workouts:workouts.filter(w=>w.sport!=='cycling'&&dateKey(w.started_at)===key),
   races:races.filter(r=>!r.archived&&r.race_date<=key&&(r.race_end_date||r.race_date)>=key),
   sessions:sessions.filter(s=>s.session_date===key&&(includeArchived||!s.archived)).sort((a,b)=>a.title.localeCompare(b.title)||a.id.localeCompare(b.id))
  };

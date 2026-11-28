@@ -100,3 +100,17 @@
 @media(max-width:520px){.workspace-controls{gap:10px}.workspace-controls .secondary{font-size:11px;padding:10px}.workspace-controls>span{width:100%}.layout-tools{padding:6px;gap:4px}.layout-handle{min-width:0}.layout-tools button{min-height:38px;padding:7px}#welcome-dialog{padding:22px}#welcome-dialog h2{font-size:23px}.welcome-actions{gap:8px}}
 @media(prefers-reduced-motion:reduce){.layout-section{scroll-behavior:auto;transition:none}}
 .layout-recent-section>.card{margin-bottom:0}.layout-recent-section>#duplicate-note{padding:12px 0 0}
+
+/* Calendar activity categories are labeled as well as colored. */
+.calendar-ride{color:#245d3b}.calendar-workout{color:#1d55a3}
+.calendar-day .calendar-ride,.calendar-day .calendar-workout{display:block;padding:3px 4px;border-radius:4px;overflow-wrap:anywhere}
+.calendar-day .calendar-ride{background:#e2f1e6}.calendar-day .calendar-workout{background:#e5efff}
+.calendar-legend .calendar-ride::before,.calendar-legend .calendar-workout::before{content:'●';margin-right:5px}
+.cycling-agenda{border-inline-start:4px solid #437554}.workout-agenda{border-inline-start:4px solid #3976c5}
+.cycling-agenda .calendar-ride{background:#e2f1e6}.workout-agenda .calendar-workout{background:#e5efff}
+#calendar-workout-status{padding:0 25px;color:#9b3c1b;font-size:12px}#calendar-workout-status:empty{display:none}
+[data-theme=dark] .calendar-workout{color:#b7d4ff}[data-theme=dark] .calendar-ride{color:#b6d889}
+[data-theme=dark] .calendar-day .calendar-ride,[data-theme=dark] .cycling-agenda .calendar-ride{background:#233d2e}
+[data-theme=dark] .calendar-day .calendar-workout,[data-theme=dark] .workout-agenda .calendar-workout{background:#223b5b}
+[data-theme=dark] #calendar-workout-status{color:#ffc3a0}
+@media(max-width:700px){#calendar-workout-status{padding-inline:16px}.calendar-day .calendar-ride,.calendar-day .calendar-workout{padding:2px}}

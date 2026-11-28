@@ -114,3 +114,5 @@
 [data-theme=dark] .calendar-day .calendar-workout,[data-theme=dark] .workout-agenda .calendar-workout{background:#223b5b}
 [data-theme=dark] #calendar-workout-status{color:#ffc3a0}
 @media(max-width:700px){#calendar-workout-status{padding-inline:16px}.calendar-day .calendar-ride,.calendar-day .calendar-workout{padding:2px}}
+
+.google-calendar-panel{border-top:1px solid var(--line);margin-top:24px;padding-bottom:20px}.google-calendar-panel>p,.google-calendar-panel>.coach-actions{margin:14px 25px;font-size:12px;color:var(--muted)}#google-calendar-connect{background:var(--surface);color:var(--ink);border:1px solid var(--line)}#google-calendar-state{color:var(--ink)}.google-calendar-panel .coach-actions{flex-wrap:wrap}.google-calendar-panel .muted{font-size:11px;line-height:1.6}@media(max-width:700px){.google-calendar-panel>p,.google-calendar-panel>.coach-actions{margin-inline:16px}.google-calendar-panel .card-head{align-items:flex-start;flex-wrap:wrap}}

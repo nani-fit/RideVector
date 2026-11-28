@@ -31,6 +31,11 @@
         "type": "improved",
         "title": "Every workout on your Training calendar",
         "text": "Recorded running, functional strength, elliptical and other non-cycling workouts now appear automatically on their local calendar date. Cycling is green and other workouts are blue, with text labels and a legend. Select a day to see each workout’s sport, duration and available metrics, then open its name for details. Matching source copies follow Training history’s grouping. Available in Classic and Refreshed; cycling totals and planning remain unchanged."
+      },
+      {
+        "type": "new",
+        "title": "Google Calendar connection preview",
+        "text": "A Google account connection is available in Training settings once the site owner completes Google Cloud OAuth setup. Sign in with Google, then choose Sync now to create a dedicated RideVector calendar for saved plans and races, using the same all-day details as Apple subscriptions. The connection uses permission limited to calendars this app creates. Sync is manual; recorded activities and personal notes are excluded. Google sign-in is pending owner configuration and has not yet been verified with a live Google account."
       }
     ]
   },

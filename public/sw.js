@@ -1,8 +1,8 @@
 // Build injects a content-based cache name and a fixed public-asset allowlist.
-const CACHE="ridevector-public-2eab459ce59cb996";
-const PUBLIC_ASSETS=["/offline.html","/install.html","/privacy.html","/releases.html","/releases.json","/style.css","/pwa.css","/releases.css","/theme.js","/domain.js","/pwa.js","/install-prompt.js","/releases.js","/release-utils.js","/release-playground.js","/imports.js","/rides.js","/fit.js","/workouts.js","/telemetry.js","/duplicates.js","/units.js","/vendor/fit-file-parser-6.2.7/parser.js","/icon.svg","/icons/icon-180.png","/icons/icon-192.png","/icons/icon-512.png","/manifest.webmanifest","/sample-rides.csv","/images/release-road.jpg"];
+const CACHE="ridevector-public-264133991cce0b29";
+const PUBLIC_ASSETS=["/offline.html","/install.html","/privacy.html","/terms.html","/releases.html","/releases.json","/style.css","/pwa.css","/releases.css","/theme.js","/domain.js","/pwa.js","/install-prompt.js","/releases.js","/release-utils.js","/release-playground.js","/imports.js","/rides.js","/fit.js","/workouts.js","/telemetry.js","/duplicates.js","/units.js","/vendor/fit-file-parser-6.2.7/parser.js","/icon.svg","/icons/icon-180.png","/icons/icon-192.png","/icons/icon-512.png","/manifest.webmanifest","/sample-rides.csv","/images/release-road.jpg"];
 const publicPaths=new Set(PUBLIC_ASSETS);
-const pageAliases={'/install':'/install.html','/releases':'/releases.html','/privacy':'/privacy.html'};
+const pageAliases={'/install':'/install.html','/releases':'/releases.html','/privacy':'/privacy.html','/terms':'/terms.html'};
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(PUBLIC_ASSETS))));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('ridevector-public-')&&key!==CACHE).map(key=>caches.delete(key))))));
 // Updates activate only after a user explicitly chooses Reload in the app.
@@ -15,7 +15,7 @@ self.addEventListener('fetch',event=>{
    const cache=await caches.open(CACHE);
    // Never persist or replay callback URLs, query strings, or account HTML.
    const page=pageAliases[url.pathname]||url.pathname;
-   if(!url.search&&['/install.html','/releases.html','/privacy.html','/offline.html'].includes(page))return (await cache.match(page))||cache.match('/offline.html');
+   if(!url.search&&['/install.html','/releases.html','/privacy.html','/terms.html','/offline.html'].includes(page))return (await cache.match(page))||cache.match('/offline.html');
    return cache.match('/offline.html');
   }));return;
  }

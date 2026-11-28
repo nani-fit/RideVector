@@ -36,6 +36,11 @@
         "type": "new",
         "title": "Google Calendar connection preview",
         "text": "A Google account connection is available in Training settings once the site owner completes Google Cloud OAuth setup. Sign in with Google, then choose Sync now to create a dedicated RideVector calendar for saved plans and races, using the same all-day details as Apple subscriptions. The connection uses permission limited to calendars this app creates. Sync is manual; recorded activities and personal notes are excluded. Google sign-in is pending owner configuration and has not yet been verified with a live Google account."
+      },
+      {
+        "type": "new",
+        "title": "Terms and privacy, easy to find",
+        "text": "RideVector now has a public Terms of Service page at /terms, alongside its existing Privacy Policy at /privacy. Both pages link to each other and the app includes links to both. Read them without signing in, including from the installed app’s public offline pages."
       }
     ]
   },

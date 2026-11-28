@@ -148,3 +148,13 @@ The Training calendar includes recorded non-cycling workouts on the viewer’s l
 ## Google Calendar OAuth preview
 
 Training includes **Sign in with Google**, followed by manual **Sync now** for saved plans and races in a dedicated app-created Google calendar. Apple subscriptions remain available. Live Google sign-in requires owner configuration; see [Google Cloud and Vercel setup](docs/google-calendar-setup.md) for exact scopes, callback URLs, private variables, storage and deployment steps. Google integration does not use Supabase social sign-in or require a Google Calendar plugin in ChatGPT.
+
+## Interactive getting started
+
+Sign-up uses Email → Password → Confirm email steps around the existing Supabase auth calls, including edit/back, show/hide password, inline validation, confirmation and error states. Pending requests disable duplicate actions; outdated responses do not overwrite a different auth screen. Sign-in and password recovery remain separate flows.
+
+The welcome guide offers a session-only starting-page choice and optional hands-on steps for connection options, date ranges, sport filtering, race forms and section rearrangement. Practice closes the guide modal and highlights the real controls, with a sticky Continue/Back/Finish later bar. No sample data is inserted. Explicit saves and layout moves use existing handlers and account persistence. Finishing opens the selected page; skip/Escape/replay and the existing account-wide completion flag remain available. Account switches and password recovery clear active practice state. Prior completed/dismissed guides are not forced open again. No database migration is required.
+
+Chromium fixtures cover interactive practice and return, skip/replay, saved arrangement, account reset, signup validation/edit/password visibility/error/confirmation, pending/stale response handling, mobile/tablet overflow, dark theme and reduced motion. Auth fixtures use local synthetic responses and do not send email or create real accounts.
+
+Optional browser regression command: `python tests/interactive-onboarding.browser.py` (requires Python Playwright and Chromium; set `RIDEVECTOR_CHROMIUM` if the executable is not `/usr/bin/chromium`). The suite starts its own local static server and stubs account APIs.

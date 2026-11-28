@@ -1,9 +1,10 @@
-import {orderedKeys,moveKey,cleanPreferences,tourSteps} from './workspace-model.js';
+import {orderedKeys,moveKey,cleanPreferences,tourSteps,startingPaths,tourPractice} from './workspace-model.js';
 
 export function createWorkspace({getClient,getUser,getView,showView,needUser,canOfferTour=()=>true}){
   const $=id=>document.getElementById(id),groups=[],defaults={};
-  let owner=null,generation=0,preferences={section_order:{},onboarding_seen:false},editing=false,loaded=false,step=0,tourOwner=null,saveQueue=Promise.resolve(),revision=0,drag=null;
+  let owner=null,generation=0,preferences={section_order:{},onboarding_seen:false},editing=false,loaded=false,step=0,tourOwner=null,saveQueue=Promise.resolve(),revision=0,drag=null,guideActive=false,practicing=false,startingView='overview';
   const status=$('workspace-status'),dialog=$('welcome-dialog');
+  const taskbar=document.createElement('section');taskbar.id='welcome-taskbar';taskbar.className='welcome-taskbar';taskbar.hidden=true;taskbar.setAttribute('aria-label','Guided practice');taskbar.innerHTML='<div><span class="eyebrow" id="welcome-task-progress"></span><p id="welcome-task-text" role="status"></p></div><div class="welcome-task-actions"><button type="button" class="text-button" id="welcome-task-back">Back to guide</button><button type="button" class="primary" id="welcome-task-next">Continue guide →</button><button type="button" class="text-button" id="welcome-task-skip">Finish later</button></div>';$('workspace-controls').after(taskbar);
   // Individual chart cards can move anywhere on Overview. Keep their default
   // column widths and preserve every existing card node and event listener.
   const overview=$('overview-view');overview.classList.add('arrange-overview');
@@ -80,20 +81,44 @@ export function createWorkspace({getClient,getUser,getView,showView,needUser,can
   // Other features replace card contents when data loads. Restore controls without
   // replacing or intercepting their own event handlers.
   new MutationObserver(records=>{if(records.some(record=>record.target instanceof Element&&record.target.hasAttribute('data-layout-key')))decorate();}).observe($('main'),{childList:true,subtree:true});
-  function tourRender(){const value=tourSteps[step];showView(value.view);$('welcome-title').textContent=value.title;$('welcome-text').textContent=value.text;$('welcome-progress').textContent='Step '+(step+1)+' of '+tourSteps.length;$('welcome-progressbar').value=step+1;$('welcome-back').disabled=step===0;$('welcome-next').textContent=step===tourSteps.length-1?'Start exploring':'Next';$('welcome-title').focus();}
-  function startTour(){if(dialog.open)return;setEditing(false);step=0;tourOwner=owner;tourRender();dialog.showModal();$('welcome-title').focus();}
-  function finishTour(){if(tourOwner&&tourOwner===owner){preferences.onboarding_seen=true;queueSave();}tourOwner=null;dialog.close();$('how-to-use').focus();}
-  $('how-to-use').onclick=startTour;$('welcome-skip').onclick=finishTour;$('welcome-back').onclick=()=>{if(step>0){step--;tourRender();}};$('welcome-next').onclick=()=>{if(step<tourSteps.length-1){step++;tourRender();}else finishTour();};
+  function clearPractice(){document.querySelectorAll('.welcome-target').forEach(node=>node.classList.remove('welcome-target'));taskbar.hidden=true;practicing=false;}
+  function tourRender(){
+    clearPractice();const value=tourSteps[step];showView(value.view);$('welcome-title').textContent=value.title;$('welcome-text').textContent=value.text;$('welcome-progress').textContent='Step '+(step+1)+' of '+tourSteps.length;$('welcome-progressbar').value=step+1;$('welcome-back').disabled=step===0;
+    $('welcome-next').textContent=step===tourSteps.length-1?(startingView==='training'?'Open Training':startingView==='races'?'Open My Races':'Start exploring'):'Next';
+    const host=$('welcome-interactive');host.replaceChildren();
+    if(step===0){
+      const choices=document.createElement('fieldset');choices.className='welcome-paths';const legend=document.createElement('legend');legend.textContent='Where would you like to start?';choices.append(legend);
+      for(const path of startingPaths){const label=document.createElement('label'),input=document.createElement('input'),copy=document.createElement('span'),title=document.createElement('strong'),text=document.createElement('small');input.type='radio';input.name='welcome-start';input.value=path.view;input.checked=startingView===path.view;title.textContent=path.title;text.textContent=path.text;copy.append(title,text);label.append(input,copy);input.onchange=()=>{startingView=path.view;};choices.append(label);}host.append(choices);
+    }else{
+      const practice=tourPractice[step],button=document.createElement('button'),note=document.createElement('p');button.type='button';button.className='secondary welcome-try';button.textContent=practice.label;button.onclick=practiceStep;note.className='welcome-practice-note';note.textContent='Try it in your workspace, then return to the guide. You can also choose Next.';host.append(button,note);
+    }
+    $('welcome-title').focus();
+  }
+  function startTour(){if(dialog.open)return;clearPractice();setEditing(false);guideActive=true;step=0;tourOwner=owner;tourRender();dialog.showModal();$('welcome-title').focus();}
+  function finishTour(openStart=false){
+    guideActive=false;clearPractice();setEditing(false);if(tourOwner&&tourOwner===owner){preferences.onboarding_seen=true;queueSave();}tourOwner=null;dialog.close();if(openStart)showView(startingView);$('how-to-use').focus();
+  }
+  function resumeTour(advance=false){
+    if(!guideActive)return;clearPractice();setEditing(false);if(advance&&step===tourSteps.length-1){finishTour(true);return;}if(advance)step++;tourRender();dialog.showModal();$('welcome-title').focus();
+  }
+  function practiceStep(){
+    if(!guideActive||step===0)return;const action=tourPractice[step];practicing=true;dialog.close();taskbar.hidden=false;$('welcome-task-progress').textContent='Step '+(step+1)+' of '+tourSteps.length+' · Try it';$('welcome-task-text').textContent=action.task;$('welcome-task-next').textContent=step===tourSteps.length-1?'Finish guide':'Continue guide →';
+    showView(tourSteps[step].view);const target=document.querySelector(action.selector);target?.classList.add('welcome-target');
+    const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;target?.scrollIntoView({behavior:reduced?'instant':'smooth',block:'center'});
+    if(action.click)document.querySelector(action.click)?.click();else if(action.focus)document.querySelector(action.focus)?.focus();else $('welcome-task-next').focus({preventScroll:true});
+  }
+  $('how-to-use').onclick=startTour;$('welcome-skip').onclick=()=>finishTour();$('welcome-back').onclick=()=>{if(step>0){step--;tourRender();}};$('welcome-next').onclick=()=>{if(step<tourSteps.length-1){step++;tourRender();}else finishTour(true);};
+  $('welcome-task-back').onclick=()=>resumeTour();$('welcome-task-next').onclick=()=>resumeTour(true);$('welcome-task-skip').onclick=()=>finishTour();
   dialog.addEventListener('cancel',event=>{event.preventDefault();finishTour();});
-  dialog.addEventListener('close',()=>{if(tourOwner&&tourOwner===owner){preferences.onboarding_seen=true;queueSave();}tourOwner=null;});
-  function offerTour(){setTimeout(()=>{if(canOfferTour()&&loaded&&owner===getUser()?.id&&!preferences.onboarding_seen&&!document.querySelector('dialog[open]'))startTour();},0);}
+  dialog.addEventListener('close',()=>{if(practicing)return;if(tourOwner&&tourOwner===owner){preferences.onboarding_seen=true;queueSave();}tourOwner=null;guideActive=false;});
+  function offerTour(){setTimeout(()=>{if(!guideActive&&canOfferTour()&&loaded&&owner===getUser()?.id&&!preferences.onboarding_seen&&!document.querySelector('dialog[open]'))startTour();},0);}
   document.addEventListener('close',event=>{if(event.target!==dialog)offerTour();},true);
-  function reset(){generation++;tourOwner=null;dialog.close();owner=null;loaded=false;$('arrange-sections').disabled=false;preferences={section_order:{},onboarding_seen:false};$('retry-workspace-save').hidden=true;setEditing(false);apply();say('');}
+  function reset(){generation++;guideActive=false;startingView='overview';clearPractice();tourOwner=null;dialog.close();owner=null;loaded=false;$('arrange-sections').disabled=false;preferences={section_order:{},onboarding_seen:false};$('retry-workspace-save').hidden=true;setEditing(false);apply();say('');}
   async function load(){reset();const account=getUser()?.id;if(!account)return;owner=account;$('arrange-sections').disabled=true;const token=generation;try{
     const {data,error}=await getClient().from('workspace_preferences').select('section_order,onboarding_seen').eq('user_id',account).maybeSingle();if(error)throw error;if(owner!==account||generation!==token||getUser()?.id!==account)return;
     preferences=cleanPreferences(data,defaults);loaded=true;$('arrange-sections').disabled=false;apply();say('');
   }catch{if(owner===account&&generation===token){loaded=true;preferences=cleanPreferences(null,defaults);say('Could not load your saved workspace. Retry before changing your layout.');$('retry-workspace-save').hidden=false;$('arrange-sections').disabled=true;loaded=false;}}}
   function viewChanged(){cancelDrag();const available=groups.some(g=>g.view===getView());$('arrange-sections').hidden=!available&&!editing;$('restore-sections').hidden=!editing||!available;}
   apply();viewChanged();
-  return {load,reset,offerTour,viewChanged,pauseTour:()=>{tourOwner=null;dialog.close();}};
+  return {load,reset,offerTour,viewChanged,pauseTour:()=>{guideActive=false;clearPractice();setEditing(false);tourOwner=null;dialog.close();}};
 }

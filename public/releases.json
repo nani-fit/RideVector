@@ -3,7 +3,7 @@
     "id": "your-workspace-your-way",
     "date": "2026-11-28",
     "title": "Your workspace, your way.",
-    "summary": "Keep the familiar RideVector design, put your favorite sections first, and get a guided introduction.",
+    "summary": "Keep the familiar RideVector design, arrange your workspace, and get started with a hands-on guide.",
     "area": "Workspace & getting started",
     "visual": "journal",
     "changes": [
@@ -41,6 +41,11 @@
         "type": "new",
         "title": "Terms and privacy, easy to find",
         "text": "RideVector now has a public Terms of Service page at /terms, alongside its existing Privacy Policy at /privacy. Both pages link to each other and the app includes links to both. Read them without signing in, including from the installed app’s public offline pages."
+      },
+      {
+        "type": "improved",
+        "title": "A more hands-on start",
+        "text": "Create an account with clear Email, Password and Confirm steps, an edit-email action, optional password visibility and inline validation. The welcome guide lets you choose a starting point and try real connection options, date ranges, sport filters, race forms and section arrangement before continuing. A highlighted section and resumable practice bar keep your place; skip, replay, keyboard access, mobile layouts, dark mode and reduced motion are supported. The guide does not create sample records; deliberate saves and rearrangements use the existing account controls. Existing completed guides stay completed, and How to use RideVector reopens the new guide."
       }
     ]
   },

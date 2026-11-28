@@ -21,6 +21,11 @@
         "type": "improved",
         "title": "Clear totals across sports",
         "text": "Non-cycling workouts contribute to the Training history and its recorded-time total. Cycling mileage, records, calendar recaps, fitness trends and race coaching continue to use rides. Matching measured-distance recordings of the same known sport count once in Training; time-only, manual and unknown-sport workouts remain separate, with original sources retained."
+      },
+      {
+        "type": "improved",
+        "title": "The whole training week, below your rides",
+        "text": "Weekly training recap on Overview and Training now adds a separate non-cycling workout section beneath the existing cycling data. See workout counts, time, active days, available calorie totals, a sport breakdown and every workout’s date, duration, distance, average heart rate, calories and source. The section follows recap week navigation, including week-so-far cutoffs, and refreshes after workout saves, imports or removals. Cycling totals and comparisons stay unchanged."
       }
     ]
   },

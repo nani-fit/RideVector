@@ -1,17 +1,11 @@
-# Refreshed interface preview and rollback
+# Classic interface and preserved versions
 
-The preview is developed on `feat/refreshed-interface`; production stays on `main` until the preview is reviewed and merged through the existing GitHub/Vercel flow.
+RideVector keeps the original Classic appearance across all pages. The optional Refreshed interface, its assets and appearance switch have been removed at the owner’s request. Existing `experience` URL parameters and `ridevector-experience` local storage values are ignored; no private account or layout preference needs changing.
 
-Open a preview URL with `?experience=refreshed#overview` to enable the new interface. **Use Classic** in the top bar restores the previous layout immediately. **Try Refreshed** enables it again. The preference uses browser-local storage (`ridevector-experience`), like the theme; it does not change account preferences or workout data. With no stored preference, Classic is the default. A URL query parameter takes precedence over local storage.
+The existing `workspace-ui.js` continues to provide section arrangement, saved orders, restore defaults and the first-sign-in guide. Sign-up/authentication flows, multisport Training, calendar improvements and Google Calendar setup remain intact.
 
-This change is additive: existing cards, inputs and event handlers are retained. Classic restores moved disclosure contents to their original positions, and unsaved form values remain available. Existing saved section orders are shared between both interfaces. Rearrangement temporarily shows all page sections. The interface redesign itself needs no database migration. The later Google Calendar connection preview uses separate server-only tables; see [Google Calendar setup](google-calendar-setup.md).
+The working preview branch retains its existing name `feat/refreshed-interface` so its Vercel URL and registered Google OAuth callback do not change. Its name no longer describes an alternative visual design. Production follows `main` through the existing GitHub/Vercel integration.
 
-## Preserved baseline
+The annotated tag `ridevector-classic-2026-11-28` preserves production baseline `28c2f661e2b1da55f05455847dff84de701b838a`. The discarded visual experiment remains in Git history (commit `5eecdd0` and PR #5 history), so no shared history was reset.
 
-The pushed annotated tag `ridevector-classic-2026-11-28` points at the production baseline `28c2f661e2b1da55f05455847dff84de701b838a` (PR #4). It is independent of any later branch updates.
-
-For a complete deployment rollback, redeploy the Vercel deployment associated with that commit, or revert the redesign merge with a new pull request and deploy through the existing integration. Do not force-reset shared history. Reverting the UI does not require dropping the additive Google Calendar tables; do not revert earlier training or workspace migrations.
-
-## Validation
-
-Run `node --test tests/*.test.mjs`, release-note validation and both generated-artifact checks. Browser fixtures cover all six pages, disclosures, ride/workout/plan dialogs, repeated Classic/Refreshed switches, unsaved form preservation, phone/tablet overflow, dark mode and reduced motion. Fixtures use synthetic account data; they do not exercise live provider authorization.
+For deployment rollback, redeploy a known Vercel deployment or revert the relevant changes through a new pull request. Do not force-reset shared history or revert earlier training/workspace database migrations. The Classic interface restoration needs no database migration. Additive Google Calendar connection tables can remain if rolling back its UI; see [Google Calendar setup](google-calendar-setup.md).

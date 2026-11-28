@@ -139,12 +139,12 @@ Overview, Training and Connections support **Arrange sections**. Section handles
 
 Validation includes model tests for corrupt/stale orders and boundary moves, plus Chromium fixtures for first visit, tour skip/replay/finish, desktop pointer and mobile touch dragging, keyboard moves, reload persistence, account switching, restored defaults, dynamic card refresh, mobile overflow and failed-read/write retries.
 
-## Optional Refreshed interface
+## Classic appearance and personal workspace
 
-A calmer interface is available through **Try Refreshed**, covering all six workspace pages with focused sections, expandable details, compact metric lists and reduced-motion-aware transitions. **Use Classic** immediately restores the familiar layout. The choice is local to the browser; Classic remains the default. The existing data, provider integrations and saved section orders are shared. No database migration is needed. See [preview and rollback instructions](docs/redesign-rollback.md), including the preserved `ridevector-classic-2026-11-28` production tag.
+RideVector uses its original Classic design across all pages. Rearrangement and the first-sign-in guide remain available through the existing workspace controls; sign-up, authentication, saved orders and onboarding preferences are preserved. The optional Refreshed interface was removed at the owner's request. Old `experience` query parameters and local preferences no longer select a different design. The preserved `ridevector-classic-2026-11-28` production tag remains available; see [interface history and rollback](docs/redesign-rollback.md).
 
 The Training calendar includes recorded non-cycling workouts on the viewer’s local date, using the same source-copy grouping as Training history. Cycling markers and agenda entries are green, other recorded workouts blue, with text labels and a legend. Day agendas open existing workout details and display available metrics; failed workout loads are surfaced. This applies in both interfaces and requires no schema change. Apple Calendar subscriptions continue to contain saved plans and races, as documented above.
 
 ## Google Calendar OAuth preview
 
-Training settings includes **Sign in with Google**, followed by manual **Sync now** for saved plans and races in a dedicated app-created Google calendar. Apple subscriptions remain available. Live Google sign-in requires owner configuration; see [Google Cloud and Vercel setup](docs/google-calendar-setup.md) for exact scopes, callback URLs, private variables, storage and deployment steps. Google integration does not use Supabase social sign-in or require a Google Calendar plugin in ChatGPT.
+Training includes **Sign in with Google**, followed by manual **Sync now** for saved plans and races in a dedicated app-created Google calendar. Apple subscriptions remain available. Live Google sign-in requires owner configuration; see [Google Cloud and Vercel setup](docs/google-calendar-setup.md) for exact scopes, callback URLs, private variables, storage and deployment steps. Google integration does not use Supabase social sign-in or require a Google Calendar plugin in ChatGPT.

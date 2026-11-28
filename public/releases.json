@@ -3,7 +3,7 @@
     "id": "your-workspace-your-way",
     "date": "2026-11-28",
     "title": "Your workspace, your way.",
-    "summary": "Put your favorite sections first and get a guided introduction to RideVector.",
+    "summary": "Keep the familiar RideVector design, put your favorite sections first, and get a guided introduction.",
     "area": "Workspace & getting started",
     "visual": "journal",
     "changes": [
@@ -21,6 +21,21 @@
         "type": "improved",
         "title": "Controls that work wherever you train",
         "text": "The arrangement handles support mouse and touch, with move buttons and keyboard controls as alternatives. Layout and guide preferences remain separate from ride data and training calculations. Save failures show a retry action instead of claiming the order was saved; switching accounts clears the previous workspace."
+      },
+      {
+        "type": "improved",
+        "title": "The Classic look, with your personal workspace",
+        "text": "RideVector keeps its original Classic appearance across every page. Arrange sections and the first-sign-in walkthrough remain available, together with existing sign-up and account flows. The alternate Refreshed interface and appearance switch have been removed; previously saved layout preferences still apply."
+      },
+      {
+        "type": "improved",
+        "title": "Every workout on your Training calendar",
+        "text": "Recorded running, functional strength, elliptical and other non-cycling workouts now appear automatically on their local calendar date. Cycling is green and other workouts are blue, with text labels and a legend. Select a day to see each workout’s sport, duration and available metrics, then open its name for details. Matching source copies follow Training history’s grouping. Available in the Classic interface; cycling totals and planning remain unchanged."
+      },
+      {
+        "type": "new",
+        "title": "Google Calendar connection preview",
+        "text": "A Google account connection is available in Training once the site owner completes Google Cloud OAuth setup. Sign in with Google, then choose Sync now to create a dedicated RideVector calendar for saved plans and races, using the same all-day details as Apple subscriptions. The connection uses permission limited to calendars this app creates. Sync is manual; recorded activities and personal notes are excluded. Google sign-in is pending owner configuration and has not yet been verified with a live Google account."
       },
       {
         "type": "new",

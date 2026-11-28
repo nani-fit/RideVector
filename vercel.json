@@ -78,6 +78,9 @@
     },
     "api/wahoo/*.mjs": {
       "maxDuration": 60
+    },
+    "api/google-calendar/*.mjs": {
+      "maxDuration": 60
     }
   }
 }

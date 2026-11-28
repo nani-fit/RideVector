@@ -1,5 +1,6 @@
 import FitParser from './vendor/fit-file-parser-6.2.7/parser.js';
 import {validateRide,MAX_FILE_BYTES} from './rides.js';
+import {validateWorkout} from './workouts.js';
 import {normalizeStreams} from './telemetry.js';
 
 const finite=(v,fallback=null)=>Number.isFinite(v)?v:fallback;
@@ -40,7 +41,23 @@ export function ridesFromFITMessages(messages,filename='Imported ride.fit'){
   return rides;
 }
 
-export function parseFIT(buffer,filename){
+export function workoutsFromFITMessages(messages,filename='Workout.fit'){
+  if(messages.fileIdMesgs?.[0]?.type!=='activity')throw Error('Choose a completed FIT activity recording.');
+  const sessions=messages.sessionMesgs||[];
+  if(sessions.length>100)throw Error('This FIT file contains too many sessions.');
+  const result=[];
+  for(const [index,s] of sessions.entries()){
+    const sport=String(s.sport),sub=String(s.subSport);
+    if(['cycling','2'].includes(sport)||(['fitness_equipment','4'].includes(sport)&&['indoor_cycling','spin','virtual_activity','5','6','58'].includes(sub)))continue;
+    const kind=['strength_training','20'].includes(sub)?'strength':['elliptical','15'].includes(sub)?'elliptical':['running','1'].includes(sport)?'running':['walking','hiking','11','17'].includes(sport)?'walking':['swimming','5'].includes(sport)?'swimming':['rowing','15'].includes(sport)||['indoor_rowing','14'].includes(sub)?'rowing':['yoga','pilates','43','44'].includes(sub)?'yoga':'other';
+    const start=date(s.startTime),end=date(s.timestamp);
+    result.push(validateWorkout({name:filename.replace(/\.[^.]+$/,'').slice(0,140)+(sessions.length>1?' · '+(index+1):''),sport:kind,provider_type:(sport+'/'+sub).slice(0,100),started_at:Number.isFinite(start)?new Date(start).toISOString():'',duration_s:finite(s.totalTimerTime,finite(s.totalElapsedTime,Number.isFinite(end)&&Number.isFinite(start)?(end-start)/1000:null)),distance_m:finite(s.totalDistance),average_hr:finite(s.avgHeartRate),calories:finite(s.totalCalories),source:'fit',_sessionIndex:index}));
+  }
+  if(!result.length)throw Error('No non-cycling sessions found. Import cycling files through Add a ride.');
+  return result;
+}
+
+export function parseFIT(buffer,filename,{training=false}={}){
   if(!(buffer instanceof ArrayBuffer)||buffer.byteLength>MAX_FILE_BYTES)throw Error('Choose a FIT file smaller than 10 MB.');
   const parser=new FitParser({force:false,strict:true,mode:'list',lengthUnit:'m',speedUnit:'m/s'});
   let parsed,failure;
@@ -48,5 +65,5 @@ export function parseFIT(buffer,filename){
   catch {throw Error('This FIT file could not be decoded. Export the original activity again.');}
   if(failure||!parsed)throw Error('This FIT file is incomplete or damaged. Export the original activity again.');
   const camel=object=>Object.fromEntries(Object.entries(object).map(([key,value])=>[key.replace(/_([a-z])/g,(_,c)=>c.toUpperCase()),value]));
-  return ridesFromFITMessages({fileIdMesgs:parsed.file_ids,sessionMesgs:(parsed.sessions||[]).map(camel),recordMesgs:(parsed.records||[]).map(camel)},filename);
+  return (training?workoutsFromFITMessages:ridesFromFITMessages)({fileIdMesgs:parsed.file_ids,sessionMesgs:(parsed.sessions||[]).map(camel),recordMesgs:(parsed.records||[]).map(camel)},filename);
 }

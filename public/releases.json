@@ -1,5 +1,30 @@
 [
   {
+    "id": "multisport-training",
+    "date": "2026-11-27",
+    "title": "Bring the rest of your training.",
+    "summary": "Keep running, functional strength, elliptical and other workouts alongside your rides in Training.",
+    "area": "Training & imports",
+    "visual": "journal",
+    "changes": [
+      {
+        "type": "new",
+        "title": "A multisport training history",
+        "text": "Training includes sport and period filters, recorded-time totals, and available distance, average heart rate and calories for cycling and non-cycling workouts. Log non-cycling workouts manually or import exported FIT recordings, including Garmin sessions. Sets, reps, weights and non-cycling sensor graphs are not imported."
+      },
+      {
+        "type": "improved",
+        "title": "More from your existing connections",
+        "text": "Strava imports running, strength, elliptical and other sport types into Training, with activity updates and removals reflected through its existing webhook. Wahoo imports supported completed non-cycling workouts; its generic Workout type stays Other rather than guessing strength training. Existing provider permissions, history limits and availability still apply. Direct Garmin sync remains pending approval."
+      },
+      {
+        "type": "improved",
+        "title": "Clear totals across sports",
+        "text": "Non-cycling workouts contribute to the Training history and its recorded-time total. Cycling mileage, records, calendar recaps, fitness trends and race coaching continue to use rides. Matching measured-distance recordings of the same known sport count once in Training; time-only, manual and unknown-sport workouts remain separate, with original sources retained."
+      }
+    ]
+  },
+  {
     "id": "indoor-cycling",
     "date": "2026-11-13",
     "title": "No distance? Still a ride.",

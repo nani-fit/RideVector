@@ -26,6 +26,11 @@
         "type": "improved",
         "title": "The whole training week, below your rides",
         "text": "Weekly training recap on Overview and Training now adds a separate non-cycling workout section beneath the existing cycling data. See workout counts, time, active days, available calorie totals, a sport breakdown and every workout’s date, duration, distance, average heart rate, calories and source. The section follows recap week navigation, including week-so-far cutoffs, and refreshes after workout saves, imports or removals. Cycling totals and comparisons stay unchanged."
+      },
+      {
+        "type": "improved",
+        "title": "Open a workout’s story",
+        "text": "Click or tap a workout name in All your training or the weekly Training workouts recap to open its details. See its sport, date, recorded duration, distance, average heart rate, calories and recording sources. Missing metrics stay labeled Not recorded. Close with Escape or the close button; cycling names continue to open ride details."
       }
     ]
   },

@@ -20,12 +20,12 @@ let rawRides=[],groupCopies=true;
 let client,user=null,rides=[],goal=62.14,mode='signin',selected=null,loaded=0,hasMore=false,view='overview',demo=true,connection=null,rangeKey='week';
 let races=[],raceHistory=false,editingRace=null;
 const demoRides=(()=>{const now=new Date(),start=monday(now),out=[];for(let w=0;w<8;w++){const count=w===0?3:3+w%3;for(let i=0;i<count;i++){const d=new Date(start);d.setDate(d.getDate()-w*7+Math.min(i*2,(now.getDay()+6)%7));d.setHours(8+i,30);out.push({id:'demo-'+w+'-'+i,name:['The coffee loop','A little higher','Sunday, the scenic way','Golden hour gravel','Finding the quiet roads'][i],started_at:d.toISOString(),distance_m:(27+w*3+i*8)*1000,elevation_m:210+i*183+w*31,duration_s:4000+i*1800,source:i===1?'strava':'gpx'});}}return out.sort((a,b)=>new Date(b.started_at)-new Date(a.started_at));})();
-let coach=null,selectedPayload=null;
+let coach=null,selectedPayload=null,workoutsUI=null;
 const calendarSync=createCalendarSync({getClient:()=>client,getUser:()=>user,needUser});
 const zones=createZones({getClient:()=>client,getUser:()=>user,needUser,onChange:()=>{coach?.render();if(selected&&selectedPayload&&$('#detail-dialog').open)renderRideDetails($('#ride-detail'),selected,selectedPayload,zones.getSettings());}});
-const planner=createPlanner({onChange:()=>{coach?.render();coach?.scheduleAdapt();},getClient:()=>client,getUser:()=>user,getRides:()=>demo?demoRides:rides,getRaces:()=>races,needUser,notify,openTraining:()=>showView('training'),openRaces:()=>showView('races')});
+const planner=createPlanner({getWorkouts:()=>workoutsUI?.getWorkouts()||[],getWorkoutStatus:()=>workoutsUI?.getStatus()||'',onChange:()=>{coach?.render();coach?.scheduleAdapt();},getClient:()=>client,getUser:()=>user,getRides:()=>demo?demoRides:rides,getRaces:()=>races,needUser,notify,openTraining:()=>showView('training'),openRaces:()=>showView('races')});
 coach=createCoach({getZones:()=>zones.getSettings(),getClient:()=>client,getUser:()=>user,getRides:()=>demo?demoRides:rides,getRaces:()=>races,getSessions:()=>planner.getSessions(),needUser,notify,refreshCalendar:()=>planner.load(),openTraining:()=>showView('training'),openRaces:()=>showView('races'),openCoach:()=>showView('coach')});
-const workoutsUI=createWorkouts({getClient:()=>client,getUser:()=>user,getRides:()=>demo?demoRides:rides,needUser,notify});
+workoutsUI=createWorkouts({onChange:()=>planner.render(),getClient:()=>client,getUser:()=>user,getRides:()=>demo?demoRides:rides,needUser,notify});
 const wahooUI=createWahooUI({needUser,notify,loadRides,getUser:()=>user,getClient:()=>client,busy});
 function notify(text,error=false){$('#notice').textContent=text;$('#notice').classList.toggle('error',error);$('#notice').hidden=!text;}
 function authOpen(newMode='signin'){mode=newMode;$('#auth-dialog').showModal();renderAuth();}

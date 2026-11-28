@@ -20,3 +20,17 @@ export const tourSteps=[
   {view:'races',title:'Plan your next start line',text:'Save your events in My Races. Coach can help build a practical riding plan around a race and your available time. Completed plans are check-ins; they do not add recorded miles.'},
   {view:'overview',title:'Make it your workspace',text:'Choose Arrange sections, then drag a section by its handle or use the earlier/later buttons. You can also reorder tiles within rows. Your account remembers the order. Restore default order whenever you want.'}
 ];
+
+export const startingPaths=[
+ {view:'overview',title:'Bring my rides',text:'Start with imports, riding numbers and your history.'},
+ {view:'training',title:'Train across sports',text:'Find runs, strength, elliptical and your training calendar.'},
+ {view:'races',title:'Plan an event',text:'Keep a race in sight and explore the coach.'}
+];
+// These actions open existing controls; they never save a sample recording.
+export const tourPractice=[null,
+ {label:'Explore connection options',selector:'#connections-view .connection-card',task:'Take a look at Wahoo, Strava and file imports. Connecting a provider is optional.'},
+ {label:'Try a different date range',selector:'.layout-stat-section',click:'[data-range="month"]',task:'We switched to Last month. Try another date range and see your riding numbers change.'},
+ {label:'Try a sport filter',selector:'#workouts-panel',focus:'#workout-sport',task:'Choose a sport or period in All your training. These filters do not change or remove your recordings.'},
+ {label:'Try adding a race',selector:'#races-view .races-card',click:'#add-race-tab',task:'Explore the race form. Save a real event if you want, or close it to continue. Nothing is saved until you choose Save race.'},
+ {label:'Try rearranging a section',selector:'.layout-stat-section',click:'#arrange-sections',task:'Use a handle to drag a section, or try its arrow buttons. Actual moves are saved to your account; Restore default order is available.'}
+];

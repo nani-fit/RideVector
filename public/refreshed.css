@@ -1,0 +1,180 @@
+/* Optional presentation layer. Classic keeps style.css and the original content. */
+[data-design-only]{display:none!important}
+.experience-switch{font:600 11px 'DM Sans',sans-serif;padding:9px 12px;border:1px solid var(--line);border-radius:8px;color:var(--ink);background:var(--paper);white-space:nowrap}
+html[data-experience=refreshed]{--ink:#193b31;--green:#22664f;--muted:#617b70;--line:#e0e9e3;--paper:#f4f7f5;--lime:#d4eee1;--surface:#fff;--wash:#edf5f0}
+html[data-experience=refreshed][data-theme=dark]{--ink:#e5f0e9;--green:#a3d8bc;--muted:#a0b6a9;--line:#2c4035;--paper:#101b15;--lime:#b7e8c7;--surface:#19281f;--wash:#20352a}
+html[data-experience=refreshed] body{background:var(--paper);font-size:14px;line-height:1.6}
+html[data-experience=refreshed] [data-design-only]:not([hidden]):not([data-refreshed-hidden]){display:block!important}
+html[data-experience=refreshed] [data-refreshed-hidden]{display:none!important}
+html[data-experience=refreshed] [hidden]{display:none!important}
+html[data-experience=refreshed] .sidebar{width:220px;background:#153e30;border:0;padding:32px 20px;color:#eaf4ec}
+html[data-experience=refreshed] .sidebar .brand{color:#f0f9f3;font-size:22px;letter-spacing:-.9px}
+html[data-experience=refreshed] .sidebar .brand-icon{background:#d4eedc;color:#204e38;border-radius:12px}
+html[data-experience=refreshed] .sidebar .side-section{color:#9bb7a6;font-size:9px;letter-spacing:2px;margin-top:38px}
+html[data-experience=refreshed] .sidebar .nav{color:#bcd2c4;border-radius:10px;padding:12px 14px;font-size:13px;margin:5px 0;transition:background .16s,color .16s}
+html[data-experience=refreshed] .sidebar .nav:hover{background:#ffffff0d;color:#fff}
+html[data-experience=refreshed] .sidebar .nav.active{background:#e0f1e4;color:#1c4c31}
+html[data-experience=refreshed] .sidebar .nav>span:first-child{font-size:20px}
+html[data-experience=refreshed] .sidebar .count{background:#fff2;color:inherit}
+html[data-experience=refreshed] .ride-note{background:transparent;border:1px solid #ffffff20;color:#dbeadf;border-radius:12px;padding:18px}
+html[data-experience=refreshed] .ride-note p,html[data-experience=refreshed] .account small{color:#a9c6b4}
+html[data-experience=refreshed] .account{color:#edf9f1}
+html[data-experience=refreshed] .workspace{margin-left:220px}
+html[data-experience=refreshed] .topbar{height:76px;background:var(--surface);border-color:var(--line);padding:0 44px}
+html[data-experience=refreshed] .topbar .desktop-install-link,html[data-experience=refreshed] .topbar .release-nav-link,html[data-experience=refreshed] .topbar .status-dot,html[data-experience=refreshed] #session-label{display:none}
+html[data-experience=refreshed] .topbar>span{color:var(--muted);font-size:12px}
+html[data-experience=refreshed] .quiet{background:var(--wash);color:var(--ink);border-radius:9px}
+html[data-experience=refreshed] main{max-width:1320px;padding:42px 44px 70px}
+html[data-experience=refreshed] .page-head{margin-bottom:28px;gap:20px;align-items:center}
+html[data-experience=refreshed] .page-head .eyebrow{font-size:9px;letter-spacing:2.3px;color:var(--muted);margin-bottom:12px}
+html[data-experience=refreshed] h1{font-size:clamp(28px,3.1vw,40px);line-height:1.2;letter-spacing:-1.5px;max-width:700px}
+html[data-experience=refreshed] .page-head p{font-size:14px;color:var(--muted);margin-top:12px;line-height:1.65}
+html[data-experience=refreshed] h2{font-size:18px;letter-spacing:-.45px;line-height:1.4}
+html[data-experience=refreshed] h3{letter-spacing:-.25px}
+html[data-experience=refreshed] .primary,html[data-experience=refreshed] .secondary{border-radius:9px;min-height:42px;padding:11px 16px;transition:background .18s,box-shadow .18s,transform .18s}
+html[data-experience=refreshed] .primary{background:#22664f;color:#fff}
+html[data-experience=refreshed] .primary:hover{background:#174d3b;box-shadow:0 4px 12px #123b2514}
+html[data-experience=refreshed] .primary:active{transform:scale(.98)}
+html[data-experience=refreshed] .secondary{background:var(--surface);border-color:var(--line);color:var(--ink)}
+html[data-experience=refreshed] .secondary:hover{background:var(--wash)}
+html[data-experience=refreshed] .text-button{color:var(--green);font-weight:600}
+html[data-experience=refreshed] button:focus-visible,html[data-experience=refreshed] summary:focus-visible,html[data-experience=refreshed] a:focus-visible{outline:2px solid var(--green);outline-offset:4px}
+html[data-experience=refreshed] .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 3px 18px #17342504}
+html[data-experience=refreshed] .card-head{padding:24px 26px;gap:18px;align-items:center}
+html[data-experience=refreshed] .card-head p{font-size:12px;line-height:1.6;color:var(--muted);max-width:660px}
+html[data-experience=refreshed] .empty-state{padding:58px 28px;min-height:150px;color:var(--muted)}
+html[data-experience=refreshed] .empty-state h2,html[data-experience=refreshed] .empty-state h3{font-size:22px;color:var(--ink);line-height:1.4}
+html[data-experience=refreshed] .empty-state p{font-size:13px;max-width:510px;margin:12px auto 22px;line-height:1.8}
+html[data-experience=refreshed] .demo-banner{background:var(--wash);border:1px solid var(--line);border-radius:10px;padding:14px 18px;font-size:12px;margin-bottom:26px;color:var(--muted)}
+html[data-experience=refreshed] .demo-banner button{font-size:11px;white-space:nowrap}
+html[data-experience=refreshed] body:not(.arranging-sections) #workspace-controls{display:none}
+html[data-experience=refreshed] .workspace-controls{background:var(--surface);padding:14px;border:1px solid var(--line);border-radius:12px}
+html[data-experience=refreshed] #focus-controls{display:flex!important;align-items:center;justify-content:space-between;gap:16px;margin:0 0 28px;position:relative;z-index:4}
+html[data-experience=refreshed] #focus-controls.focus-arranging .focus-nav-host{display:none}
+.focus-nav{display:flex;gap:4px;flex-wrap:wrap;background:var(--wash);border:1px solid var(--line);padding:5px;border-radius:12px;width:fit-content}
+.focus-nav button{font:600 12px 'DM Sans',sans-serif;background:transparent;color:var(--muted);padding:9px 15px;min-height:38px;border-radius:8px;white-space:nowrap}
+.focus-nav button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 5px #163e3010}
+.focus-utilities{position:relative;flex-shrink:0;font-size:12px;color:var(--muted)}
+.focus-utilities>summary{cursor:pointer;list-style:none;padding:10px 4px;white-space:nowrap;font-weight:600}.focus-utilities>summary::-webkit-details-marker{display:none}
+.focus-menu{position:absolute;right:0;top:43px;width:250px;border:1px solid var(--line);background:var(--surface);box-shadow:0 12px 35px #102b2120;border-radius:12px;padding:8px;z-index:20}
+.focus-menu>*{display:block;width:100%;text-align:left;font:12px 'DM Sans',sans-serif;color:var(--ink);background:transparent;padding:11px 12px;border-radius:7px;text-decoration:none}.focus-menu>*:hover{background:var(--wash)}
+.focus-feedback{font-size:12px;color:var(--muted);margin:-12px 0 20px}.focus-feedback button{margin-left:10px}
+html[data-experience=refreshed] .range-toolbar{padding:0 0 6px;border:0;margin-bottom:0}
+html[data-experience=refreshed] .range-tabs{gap:3px;padding:4px;border-radius:10px;background:var(--surface);border:1px solid var(--line)}
+html[data-experience=refreshed] .range-tabs button{border-radius:7px;font-size:11px;padding:8px 12px;color:var(--muted)}
+html[data-experience=refreshed] .range-tabs button[aria-pressed=true]{background:var(--wash);color:var(--ink)}
+html[data-experience=refreshed] #week-range{font-size:11px;color:var(--muted)}
+html[data-experience=refreshed] .section-label{margin:10px 0 18px}html[data-experience=refreshed] .section-label h2{font-size:13px}html[data-experience=refreshed] #range-detail{font-size:11px}
+html[data-experience=refreshed] .stats{gap:14px}
+html[data-experience=refreshed] .stat{padding:22px;background:var(--surface);border-color:var(--line);border-radius:14px}
+html[data-experience=refreshed] .stat h3{font-size:34px;letter-spacing:-1.1px;margin:14px 0 12px}
+html[data-experience=refreshed] .stat>div:first-child>span:first-child{font-size:10px;letter-spacing:1px}
+html[data-experience=refreshed] .stat p{font-size:11px;line-height:1.6;color:var(--muted)}
+html[data-experience=refreshed] .stat .mini-line,html[data-experience=refreshed] .stat-icon{display:none}
+html[data-experience=refreshed] .stat .time-split{font-size:10px}
+html[data-experience=refreshed] .arrange-overview{gap:22px;grid-template-columns:minmax(0,1fr)}
+html[data-experience=refreshed] .arrange-overview>[data-layout-key]{grid-column:1/-1!important}
+html[data-experience=refreshed] .recap-stats{padding:0 26px 24px;gap:22px}
+html[data-experience=refreshed] .recap-stats strong{font-size:28px}
+html[data-experience=refreshed] .recap-stats>div>span{font-size:11px}
+.focus-disclosure{border-top:1px solid var(--line);min-width:0;background:transparent}
+.focus-disclosure>summary{padding:17px 26px;cursor:pointer;font-size:12px;font-weight:600;color:var(--green);line-height:1.6}
+.focus-disclosure[open]>summary{background:var(--wash)}
+html[data-experience=refreshed] .focus-disclosure .recap-insight{border-top:0;font-size:12px}
+html[data-experience=refreshed] .focus-disclosure .recap-insight p{font-size:12px;line-height:1.8}
+html[data-experience=refreshed] .focus-disclosure .recap-workouts{padding-top:22px}
+html[data-experience=refreshed] .training-values strong{font-size:26px}
+html[data-experience=refreshed] .training-chart{margin:8px 20px}
+html[data-experience=refreshed] .chart{padding:10px 26px 18px}
+html[data-experience=refreshed] .chart svg{max-height:260px}
+html[data-experience=refreshed] .chart .bar{fill:#c6dfd1}html[data-experience=refreshed] .chart .bar.current{fill:#22664f}
+html[data-experience=refreshed][data-theme=dark] .chart .bar{fill:#365c46}html[data-experience=refreshed][data-theme=dark] .chart .bar.current{fill:#a3d8bc}
+html[data-experience=refreshed] .chart-footer{border-color:var(--line);font-size:10px;color:var(--muted);padding:16px 26px}
+html[data-experience=refreshed] .ride-table{width:100%;border-collapse:collapse}
+html[data-experience=refreshed] .ride-table th{font-size:10px;letter-spacing:.8px;padding:13px 26px;background:var(--wash);color:var(--muted);border-color:var(--line)}
+html[data-experience=refreshed] .ride-table td{padding:20px 26px;border-color:var(--line);font-size:13px;line-height:1.6}
+html[data-experience=refreshed] .ride-table tbody tr{transition:background .16s}
+html[data-experience=refreshed] .ride-table tbody tr:hover{background:var(--wash)}
+html[data-experience=refreshed] .ride-table strong{font-size:14px;font-weight:600}
+html[data-experience=refreshed] .ride-symbol{display:none}
+html[data-experience=refreshed] .ride-name small,html[data-experience=refreshed] .workout-meta{font-size:11px;margin-top:6px;line-height:1.6;color:var(--muted)}
+html[data-experience=refreshed] .ride-table .source{background:transparent;border:0;padding:0;font-size:10px;letter-spacing:.4px;color:var(--muted)}
+html[data-experience=refreshed] #rides-view:not(.focus-full-metrics) .ride-table :is(th,td):nth-child(3),html[data-experience=refreshed] #rides-view:not(.focus-full-metrics) .ride-table :is(th,td):nth-child(5){display:none}
+html[data-experience=refreshed] #training-view:not(.focus-full-metrics) #workout-list .ride-table :is(th,td):nth-child(3),html[data-experience=refreshed] #training-view:not(.focus-full-metrics) #workout-list .ride-table :is(th,td):nth-child(4),html[data-experience=refreshed] #training-view:not(.focus-full-metrics) #workout-list .ride-table :is(th,td):nth-child(5){display:none}
+html[data-experience=refreshed] #ride-search{background:var(--paper);border-color:var(--line);min-width:200px;border-radius:9px;padding:11px 14px}
+html[data-experience=refreshed] #workouts-panel{padding:0}
+html[data-experience=refreshed] #workouts-panel>.card-head{padding:24px 26px}
+html[data-experience=refreshed] #workouts-panel>p:not(#workout-status){display:none}
+html[data-experience=refreshed] #workouts-panel>.planner-controls{padding:0 26px 18px;margin-top:0;gap:14px;align-items:flex-end}
+html[data-experience=refreshed] #workouts-panel>.planner-controls label{font-size:11px;color:var(--muted);margin:0;min-width:145px}
+html[data-experience=refreshed] #workouts-panel select{font-size:12px;background:var(--surface);border-color:var(--line);padding:11px}
+html[data-experience=refreshed] #workout-summary{font-size:12px;font-weight:500;color:var(--muted);padding:0 26px 18px;margin:0}
+html[data-experience=refreshed] #workout-status:not(:empty){padding:0 26px 12px;font-size:12px;color:var(--muted)}
+.focus-workout-actions{display:flex;gap:8px;flex-wrap:wrap}
+html[data-experience=refreshed] .workout-form,html[data-experience=refreshed] .workout-upload{padding:0 26px 20px}
+html[data-experience=refreshed] #workouts-panel .focus-disclosure>p{padding:0 26px 20px;font-size:11px;color:var(--muted)}
+html[data-experience=refreshed] #workouts-panel .focus-disclosure>details{padding:0 26px 20px}
+html[data-experience=refreshed] #workouts-panel .focus-disclosure .workout-form{padding:0}
+.focus-row-menu{position:relative;border:0}.focus-row-menu>summary{padding:5px 10px;font-size:13px;list-style:none}.focus-row-menu>summary::-webkit-details-marker{display:none}.focus-row-menu[open]>button{display:block;white-space:nowrap;font-size:11px}
+html[data-experience=refreshed] .calendar-toolbar{padding:0 26px 22px}
+html[data-experience=refreshed] .calendar-day{min-height:96px;background:var(--paper);border:1px solid var(--line);border-radius:10px}
+html[data-experience=refreshed] .calendar-day[aria-pressed=true]{background:var(--wash);border:2px solid var(--green)}
+html[data-experience=refreshed] .calendar-legend{gap:18px;padding-top:2px;font-size:11px}
+html[data-experience=refreshed] .calendar-agenda-head{padding:23px 26px;border-color:var(--line)}
+html[data-experience=refreshed] .agenda-entry{padding:20px 26px;border-color:var(--line)}
+html[data-experience=refreshed] .record-tile{background:var(--paper);border-color:var(--line);border-radius:12px}
+html[data-experience=refreshed] .planner-footnote{font-size:11px;line-height:1.8;border-color:var(--line);padding:18px 26px}
+html[data-experience=refreshed] .coach-card .coach-race{margin:0 26px 26px;background:var(--wash);border-color:var(--line);padding:24px}
+html[data-experience=refreshed] .coach-targets{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;padding:0 26px 24px}
+html[data-experience=refreshed] .coach-targets strong{font-size:27px;line-height:1.3}
+html[data-experience=refreshed] .coach-targets p{font-size:12px;line-height:1.6}
+html[data-experience=refreshed] .coach-progress{padding:0 26px 24px}
+html[data-experience=refreshed] .coach-progress p{font-size:12px;line-height:1.75;margin-top:12px;max-width:900px}
+html[data-experience=refreshed] .coach-actions{padding:12px 26px 26px;gap:14px}
+html[data-experience=refreshed] .coach-adaptation,html[data-experience=refreshed] .coach-explanation{background:var(--paper);padding:26px;border-top:1px solid var(--line)}
+html[data-experience=refreshed] .coach-adaptation p,html[data-experience=refreshed] .coach-explanation p,html[data-experience=refreshed] .coach-evidence p{font-size:13px;line-height:1.85;color:var(--muted);max-width:900px}
+html[data-experience=refreshed] .coach-evidence{padding:26px;gap:26px}
+html[data-experience=refreshed] .coach-evidence h3,html[data-experience=refreshed] .coach-adaptation h3{font-size:16px;line-height:1.5}
+html[data-experience=refreshed] .coach-schedule th,html[data-experience=refreshed] .coach-schedule td{padding:18px 26px;border-color:var(--line)}
+html[data-experience=refreshed] .coach-schedule th{background:var(--wash);font-size:10px}
+.focus-coach-note{padding:30px;background:var(--surface);border:1px solid var(--line);border-radius:12px;color:var(--muted);font-size:13px;line-height:1.8;margin-top:18px}
+html[data-experience=refreshed] .race-toolbar{padding-bottom:0}
+html[data-experience=refreshed] .race-toolbar>[data-design-only],html[data-experience=refreshed] #race-history,html[data-experience=refreshed] #race-history-tab{display:none}
+html[data-experience=refreshed] .race-entry{padding:26px;border-color:var(--line)}
+html[data-experience=refreshed] .race-entry h3{font-size:21px;line-height:1.4}
+html[data-experience=refreshed] .race-entry-head p,html[data-experience=refreshed] .race-goal{font-size:12px;line-height:1.8}
+html[data-experience=refreshed] .race-tips{font-size:13px;line-height:1.85;margin-top:8px}
+html[data-experience=refreshed] .race-tips summary{color:var(--green)}
+html[data-experience=refreshed] #overview-view .race-entry:nth-child(n+3){display:none}
+html[data-experience=refreshed] .connection-card{padding:26px;gap:22px;align-items:flex-start}
+html[data-experience=refreshed] .connection-card h2{font-size:22px}
+html[data-experience=refreshed] .connection-card>div:last-child>p:first-of-type{font-size:14px;color:var(--muted);line-height:1.8;max-width:700px;margin:12px 0 18px}
+html[data-experience=refreshed] .pill{background:var(--wash);border:1px solid var(--line);color:var(--green);font-size:11px;border-radius:7px}
+html[data-experience=refreshed] .connection-actions{gap:10px;flex-wrap:wrap;margin:20px 0}
+html[data-experience=refreshed] .connection-card .focus-disclosure{margin-top:18px}
+html[data-experience=refreshed] .connection-card .focus-disclosure>summary{padding:15px 0}
+html[data-experience=refreshed] .connection-card .focus-disclosure>p{font-size:12px;line-height:1.9;color:var(--muted);margin:12px 0}
+html[data-experience=refreshed] .connection-card .focus-disclosure>button{margin:6px 8px 10px 0}
+html[data-experience=refreshed] .upload-info{padding:26px}
+html[data-experience=refreshed] .upload-info>p{font-size:14px;color:var(--muted);line-height:1.9;margin:16px 0 22px;max-width:770px}
+html[data-experience=refreshed] .upload-info .focus-disclosure{margin:18px 0}
+html[data-experience=refreshed] .upload-info .focus-disclosure>summary{padding:16px 0}
+html[data-experience=refreshed] .upload-info .focus-disclosure>p{font-size:12px;line-height:1.9;color:var(--muted)}
+html[data-experience=refreshed] .upload-info .duplicate-control{font-size:13px;margin-top:12px}
+html[data-experience=refreshed] input,html[data-experience=refreshed] select,html[data-experience=refreshed] textarea{background:var(--paper);border-color:var(--line);color:var(--ink);border-radius:9px}
+html[data-experience=refreshed] dialog{background:var(--surface);border-color:var(--line);color:var(--ink);border-radius:18px;box-shadow:0 25px 85px #05231135}
+html[data-experience=refreshed] dialog::backdrop{background:#09271c66;backdrop-filter:blur(6px)}
+html[data-experience=refreshed] .close{background:var(--paper);color:var(--muted);border-radius:50%}
+html[data-experience=refreshed] .ride-metric,html[data-experience=refreshed] .ride-sensor-summary .ride-metric{background:var(--paper);border-color:var(--line);border-radius:12px}
+html[data-experience=refreshed] .ride-metric>span{font-size:10px;letter-spacing:.8px;color:var(--muted)}
+html[data-experience=refreshed] .recording-card{border-color:var(--line);border-radius:14px;background:var(--surface)}
+html[data-experience=refreshed] .recording-heading h3{font-size:17px}
+html[data-experience=refreshed] .detail-footnote{color:var(--muted);font-size:11px;line-height:1.9}
+html[data-experience=refreshed] .notice{border:1px solid var(--line);border-radius:10px;padding:14px 18px;background:var(--wash);color:var(--ink);font-size:12px}
+html[data-experience=refreshed] .notice.error{background:#fff1e9;color:#8d4022;border-color:#efd4c2}
+html[data-experience=refreshed][data-theme=dark] .notice.error{background:#462c20;color:#ffcca6;border-color:#62432e}
+html[data-experience=refreshed] footer{margin-top:30px;color:var(--muted);font-size:10px}
+@media(max-width:1100px){html[data-experience=refreshed] .sidebar{width:190px;padding:28px 16px}html[data-experience=refreshed] .workspace{margin-left:190px}html[data-experience=refreshed] main{padding:32px 28px 60px}html[data-experience=refreshed] .topbar{padding:0 28px}.focus-nav button{padding:9px 12px}}
+@media(max-width:800px){html[data-experience=refreshed] .sidebar{width:76px;padding:24px 10px}html[data-experience=refreshed] .sidebar .brand{font-size:0}html[data-experience=refreshed] .sidebar .nav{font-size:0;padding:13px 5px}html[data-experience=refreshed] .sidebar .nav>span:first-child{font-size:24px}html[data-experience=refreshed] .workspace{margin-left:76px}html[data-experience=refreshed] .topbar{height:64px;padding:0 24px}html[data-experience=refreshed] main{padding:30px 24px 65px}html[data-experience=refreshed] #focus-controls{align-items:flex-start;flex-direction:column;gap:8px}.focus-nav{width:100%}.focus-menu{left:0;right:auto}html[data-experience=refreshed] .coach-targets{grid-template-columns:1fr}html[data-experience=refreshed] .stats{grid-template-columns:repeat(2,minmax(0,1fr))}html[data-experience=refreshed] .card-head{flex-wrap:wrap}}
+@media(max-width:520px){html[data-experience=refreshed] .sidebar{position:static;width:100%;padding:15px 18px;flex-direction:row}html[data-experience=refreshed] .sidebar .brand{font-size:20px}html[data-experience=refreshed] .workspace{margin-left:0}html[data-experience=refreshed] .topbar{height:58px;padding:0 18px}html[data-experience=refreshed] main{padding:26px 18px 90px}html[data-experience=refreshed] .topbar>div{gap:8px}.experience-switch{font-size:10px;padding:8px 10px}html[data-experience=refreshed] .page-head{align-items:flex-start;flex-wrap:wrap;gap:16px}html[data-experience=refreshed] h1{font-size:30px;letter-spacing:-1.1px}html[data-experience=refreshed] .page-head p{font-size:13px;margin-top:10px}html[data-experience=refreshed] .page-head .primary{font-size:11px;min-height:38px;padding:10px 14px}html[data-experience=refreshed] .demo-banner{font-size:11px;padding:12px 14px;flex-wrap:wrap}.focus-nav{gap:3px;padding:4px}.focus-nav button{font-size:11px;padding:8px 9px;min-height:36px;flex:1}.focus-utilities>summary{font-size:11px}.focus-menu{width:240px}html[data-experience=refreshed] .card-head{padding:20px}html[data-experience=refreshed] .stat{padding:17px}html[data-experience=refreshed] .stat h3{font-size:28px}html[data-experience=refreshed] .stat p{font-size:10px}html[data-experience=refreshed] .stats{gap:11px}html[data-experience=refreshed] .recap-stats{padding:0 20px 22px;gap:20px}html[data-experience=refreshed] .recap-stats strong{font-size:24px}html[data-experience=refreshed] .recap-stats>div>span{font-size:10px}.focus-disclosure>summary{padding:16px 20px;font-size:11px}html[data-experience=refreshed] .ride-table td{padding:17px 20px;font-size:12px}html[data-experience=refreshed] .ride-table th{padding:12px 20px;font-size:9px}html[data-experience=refreshed] .ride-table strong{font-size:13px}html[data-experience=refreshed] #rides-view .card-head{align-items:stretch}html[data-experience=refreshed] #ride-search{min-width:0;width:100%}html[data-experience=refreshed] #workouts-panel>.card-head{padding:20px}html[data-experience=refreshed] #workouts-panel>.planner-controls{padding:0 20px 18px;gap:12px}html[data-experience=refreshed] #workouts-panel>.planner-controls label{min-width:0;flex:1}html[data-experience=refreshed] #workout-summary{padding:0 20px 16px}.focus-workout-actions .primary,.focus-workout-actions .secondary{font-size:11px;padding:10px 13px}html[data-experience=refreshed] #workouts-panel .focus-disclosure>details{padding:0 20px 16px}html[data-experience=refreshed] .workout-form,html[data-experience=refreshed] .workout-upload{padding:0 20px 16px}html[data-experience=refreshed] .calendar-day{min-height:78px;border-radius:7px;padding:6px}html[data-experience=refreshed] .calendar-toolbar{padding:0 16px 20px}html[data-experience=refreshed] .calendar-grid{margin:0 10px}html[data-experience=refreshed] .connection-card{padding:20px;gap:16px;flex-wrap:wrap}html[data-experience=refreshed] .connection-card h2{font-size:20px}html[data-experience=refreshed] .connection-card>div:last-child>p:first-of-type{font-size:13px}html[data-experience=refreshed] .upload-info{padding:20px}html[data-experience=refreshed] .upload-info>p{font-size:13px}.focus-density{font-size:11px}html[data-experience=refreshed] .race-entry{padding:20px}html[data-experience=refreshed] .race-entry h3{font-size:19px}html[data-experience=refreshed] .coach-card .coach-race{margin:0 20px 22px;padding:20px}html[data-experience=refreshed] .coach-targets,html[data-experience=refreshed] .coach-progress,html[data-experience=refreshed] .coach-actions{padding-left:20px;padding-right:20px}html[data-experience=refreshed] .coach-explanation,html[data-experience=refreshed] .coach-adaptation,html[data-experience=refreshed] .coach-evidence{padding:20px}html[data-experience=refreshed] .mobile-nav{background:var(--surface);border-color:var(--line)}html[data-experience=refreshed] .mobile-nav .nav.active{background:var(--wash);color:var(--ink)}}
+@media(prefers-reduced-motion:reduce){html[data-experience=refreshed] *,html[data-experience=refreshed] *::before,html[data-experience=refreshed] *::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}

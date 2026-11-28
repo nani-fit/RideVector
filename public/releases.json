@@ -3,7 +3,7 @@
     "id": "your-workspace-your-way",
     "date": "2026-11-28",
     "title": "Your workspace, your way.",
-    "summary": "Put your favorite sections first and get a guided introduction to RideVector.",
+    "summary": "Put your favorite sections first, get a guided introduction, and preview a calmer interface across RideVector.",
     "area": "Workspace & getting started",
     "visual": "journal",
     "changes": [
@@ -21,6 +21,11 @@
         "type": "improved",
         "title": "Controls that work wherever you train",
         "text": "The arrangement handles support mouse and touch, with move buttons and keyboard controls as alternatives. Layout and guide preferences remain separate from ride data and training calculations. Save failures show a retry action instead of claiming the order was saved; switching accounts clears the previous workspace."
+      },
+      {
+        "type": "new",
+        "title": "Preview a calmer RideVector",
+        "text": "Try Refreshed opens a quieter layout across Overview, My rides, Coach, Training, My Races and Connections. Page sections keep the next action visible, with supporting details and extra metrics available on demand. Subtle transitions respect reduced-motion settings, and light/dark themes and section arrangement remain available. Use Classic returns to the familiar interface immediately. This optional preview is browser-specific; existing training data and calculations are unchanged."
       }
     ]
   },

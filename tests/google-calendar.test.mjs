@@ -1,18 +1,29 @@
 import assert from 'node:assert/strict';
 import {calendarEvents,seal,unseal,scope,challenge,configured} from '../lib/google-calendar.mjs';
 import handler from '../api/google-calendar/[action].mjs';
+import {createGoogleCalendar} from '../public/google-calendar.js';
 const user='11111111-1111-4111-8111-111111111111',other='22222222-2222-4222-8222-222222222222';
 const env={...process.env},originalFetch=globalThis.fetch;
 Object.assign(process.env,{GOOGLE_CALENDAR_CLIENT_ID:'client',GOOGLE_CALENDAR_CLIENT_SECRET:'client-secret',GOOGLE_CALENDAR_TOKEN_KEY:'a'.repeat(64),SUPABASE_URL:'https://google-calendar-test.invalid',SUPABASE_SECRET_KEY:'sb_secret_test',SUPABASE_PUBLISHABLE_KEY:'sb_publishable_test'});
 let tombstones=new Map();
-let connections=[],states=[],events=[],writes=[],exchanges=[],pages=0,refreshes=0,revoked=false,denyRevoke=false,allowScope=true,refreshToken=true,failWrite=false;
+let connections=[],states=[],events=[],writes=[],exchanges=[],pages=0,refreshes=0,revoked=false,denyRevoke=false,allowScope=true,refreshToken=true,failWrite=false,includeWorkouts=false;
 let sessions=[{id:'plan',title:'Endurance <b>ride</b>',session_date:'2026-12-01',session_type:'endurance',status:'planned',duration_min:90,notes:'PRIVATE NOTE'}],races=[{id:'race',name:'Two-day race',race_date:'2027-01-01',race_end_date:'2027-01-02'}];
+const rides=[{id:'ride',name:'Evening ride',started_at:'2026-12-01T22:15:00-05:00',duration_s:900,indoor:true,source:'manual',gps:'PRIVATE GPS'}];
+let workouts=[{id:'strength',name:'Strength session',sport:'strength',started_at:'2019-08-08T18:00:00Z',duration_s:1800,source:'manual',notes:'PRIVATE NOTE'}];
 globalThis.fetch=async(input,options={})=>{
  const url=new URL(input),body=options.body?String(options.body):'',verb=options.method||'GET';
  if(url.hostname==='google-calendar-test.invalid'){
   if(url.pathname==='/auth/v1/user')return Response.json({id:user});
-  const table=url.pathname.split('/').at(-1);let rows=table==='google_calendar_connections'?connections:table==='google_calendar_oauth_states'?states:table==='training_sessions'?sessions:races;
-  if(table==='training_sessions'||table==='races'){assert.equal(url.searchParams.get('user_id'),'eq.'+user);return Response.json(rows);}
+  if(url.pathname==='/auth/v1/admin/users/'+user)return Response.json({id:user,app_metadata:{ridevector_calendar_workouts:includeWorkouts}});
+  const table=url.pathname.split('/').at(-1);
+  const exports={training_sessions:sessions,races,rides,training_workouts:workouts};
+  if(Object.hasOwn(exports,table)){
+   assert.equal(url.searchParams.get('user_id'),'eq.'+user);
+   assert.doesNotMatch(url.searchParams.get('select'),/\*|notes|gps|average_hr/);
+   if(table==='rides'||table==='training_workouts')assert.equal(includeWorkouts,true);
+   return Response.json(exports[table]);
+  }
+  const rows=table==='google_calendar_connections'?connections:states;
   const matched=rows.filter(row=>{for(const [key,value] of url.searchParams){if(['user_id','state_hash','operation_id'].includes(key)&&value.startsWith('eq.')&&row[key]!==value.slice(3))return false;if(key==='expires_at'&&value.startsWith('gt.')&&row.expires_at<=value.slice(3))return false;if(key==='expires_at'&&value.startsWith('lt.')&&row.expires_at>=value.slice(3))return false;}if(url.searchParams.has('or')&&row.busy_until&&Date.parse(row.busy_until)>Date.now())return false;return true;});
   if(verb==='POST'){const row=JSON.parse(body);if(table==='google_calendar_connections'){if(!connections.some(c=>c.user_id===row.user_id))connections.push(row);}else states.push(row);return Response.json([row]);}
   if(verb==='PATCH'){const values=JSON.parse(body);matched.forEach(row=>Object.assign(row,values));return Response.json(matched);}
@@ -54,6 +65,20 @@ try{
  let status=(await call('status')).body;assert.equal(status.connected,true);assert(!JSON.stringify(status).includes('tokens'));
  assert.equal((await call('sync')).code,200);assert.equal(events.length,2);assert.equal(pages,2);assert.equal(writes.filter(w=>w==='create-calendar').length,1);
  writes=[];await call('sync');assert.deepEqual(writes,[]);
+ includeWorkouts=true;
+ assert.equal((await call('sync')).code,200);assert.equal(events.length,4);
+ const recordedRide=events.find(e=>e.extendedProperties.private.rvSource==='ride:ride');
+ assert.deepEqual(recordedRide.start,{dateTime:'2026-12-02T03:15:00.000Z'});
+ assert.deepEqual(recordedRide.end,{dateTime:'2026-12-02T03:30:00.000Z'});
+ assert.equal(recordedRide.visibility,'private');
+ assert.match(recordedRide.description,/Indoor cycling/);
+ assert.deepEqual(events.find(e=>e.extendedProperties.private.rvSource==='workout:strength').start,{dateTime:'2019-08-08T18:00:00.000Z'});
+ // Google may return a different RFC3339 offset for the same instants.
+ recordedRide.start.dateTime='2026-12-01T22:15:00-05:00';
+ recordedRide.end.dateTime='2026-12-01T22:30:00-05:00';
+ writes=[];await call('sync');assert.deepEqual(writes,[]);
+ workouts=[];await call('sync');assert.equal(events.length,3);
+ includeWorkouts=false;await call('sync');assert.equal(events.length,2);
  const foreign={id:'foreign',summary:'Unrelated Google event',extendedProperties:{private:{rvOwner:'different-owner'}}};events.push(foreign);
  sessions=[{...sessions[0],status:'completed'}];races=[{...races[0],archived:true}];await call('sync');assert.equal(events.length,2);assert.equal(events.find(e=>e.id===mapped[0].id).summary.startsWith('Completed'),true);assert(events.includes(foreign));
  races=[{...races[0],archived:false}];assert.equal((await call('sync')).code,200);assert.equal(events.length,3);assert.equal(events.find(e=>e.id===mapped[1].id).status,'confirmed');races=[{...races[0],archived:true}];await call('sync');
@@ -70,3 +95,16 @@ try{
  for(const mode of ['denied','scope','refresh']){started=await call('start');const q={state:new URL(started.body.url).searchParams.get('state'),code:'code'};if(mode==='denied')q.error='access_denied';allowScope=mode!=='scope';refreshToken=mode!=='refresh';const result=await call('callback','GET',q,{cookie:started.headers['Set-Cookie'].split(';')[0]});assert(result.location.includes(mode==='denied'?'denied':'failed'));assert.equal(connections[0].tokens,null);}
  console.log('Google OAuth state/cookie/PKCE/replay, permissions, encryption/account binding, scoped sync, pagination, retry, refresh, leases, disconnect and stale callback tests passed.');
 }finally{globalThis.fetch=originalFetch;for(const k of Object.keys(process.env))if(!(k in env))delete process.env[k];Object.assign(process.env,env);}
+
+const controls=new Map();
+const previousDocument=globalThis.document;
+globalThis.document={getElementById(id){if(!controls.has(id))controls.set(id,{});return controls.get(id);}};
+try{
+ const batches=[{hasMore:true,writes:60},{hasMore:true,writes:60},{hasMore:false,writes:3}];
+ globalThis.fetch=async url=>Response.json(url.endsWith('/sync')?batches.shift():{configured:true,connected:true});
+ const ui=createGoogleCalendar({getUser:()=>({id:user}),needUser:()=>true,getClient:()=>({auth:{getSession:async()=>({data:{session:{access_token:'test'}}})}})});
+ await ui.load();
+ await controls.get('google-calendar-sync').onclick();
+ assert.equal(batches.length,0);
+ assert.match(controls.get('google-calendar-state').textContent,/is synced/);
+}finally{globalThis.fetch=originalFetch;globalThis.document=previousDocument;}

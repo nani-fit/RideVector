@@ -3,14 +3,19 @@
     "id": "google-calendar-sync",
     "date": "2026-11-29",
     "title": "Your training plans in Google Calendar.",
-    "summary": "Connect your Google account from Training and send saved plans and races to a dedicated calendar.",
+    "summary": "Connect Google Calendar from Training, and choose whether to show recorded rides and workouts in Google and Apple Calendar.",
     "area": "Training & calendar",
     "visual": "calendar",
     "changes": [
       {
         "type": "new",
         "title": "Connect Google Calendar from Training",
-        "text": "Sign in to RideVector, then choose Sign in with Google in Training. Choose Sync now to create a dedicated RideVector training calendar and send saved plans and races as private all-day events. Sync runs when you choose it. It shares titles, dates, target minutes and completion status. Ride recordings, GPS, sensor data and personal notes stay in RideVector."
+        "text": "Sign in to RideVector, then choose Sign in with Google in Training. Choose Sync now to create a dedicated RideVector training calendar and send saved plans and races as private all-day events. Sync runs when you choose it. It shares titles, dates, target minutes and completion status."
+      },
+      {
+        "type": "new",
+        "title": "See recorded workouts in both calendars",
+        "text": "Turn on Include recorded workouts under Training → Calendar sync settings to share your full saved history of rides and other workouts in Google Calendar and your Apple Calendar subscription. Entries appear on the days they happened, at their recorded start times, with their titles, sports and durations. Apple picks up the change at its next refresh. For Google, choose Sync now and keep RideVector open while it syncs your history in batches. The setting starts off, including for existing subscriptions. GPS, sensor data and personal notes stay in RideVector."
       }
     ]
   },

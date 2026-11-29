@@ -1,5 +1,20 @@
 [
   {
+    "id": "google-calendar-sync",
+    "date": "2026-11-29",
+    "title": "Your training plans in Google Calendar.",
+    "summary": "Connect your Google account from Training and send saved plans and races to a dedicated calendar.",
+    "area": "Training & calendar",
+    "visual": "calendar",
+    "changes": [
+      {
+        "type": "new",
+        "title": "Connect Google Calendar from Training",
+        "text": "Sign in to RideVector, then choose Sign in with Google in Training. Choose Sync now to create a dedicated RideVector training calendar and send saved plans and races as private all-day events. Sync runs when you choose it. It shares titles, dates, target minutes and completion status. Ride recordings, GPS, sensor data and personal notes stay in RideVector."
+      }
+    ]
+  },
+  {
     "id": "your-workspace-your-way",
     "date": "2026-11-28",
     "title": "Your workspace, your way.",

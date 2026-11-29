@@ -6,7 +6,7 @@ export default async function handler(req,res){
  if(action==='callback'){
   res.setHeader('Set-Cookie',calendar.cookie('',0));let result='failed';
   try{method(req,['GET']);result=await calendar.callback(req);}catch(e){console.error('Google Calendar callback failed',e.status||500);}
-  res.redirect(303,calendar.settings().origin+'/?googlecalendar='+result+'#training');return;
+  res.redirect(303,calendar.settings().origin+'/?googlecalendar='+result+'#connections');return;
  }
  return route(async()=>{
   method(req,action==='status'?['GET']:['POST']);const user=await identify(req);

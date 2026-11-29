@@ -60,7 +60,7 @@ try{
  let started=await call('start');assert.equal(started.code,200);const auth=new URL(started.body.url),state=auth.searchParams.get('state'),browserCookie=started.headers['Set-Cookie'].split(';')[0];
  assert.equal(auth.origin,'https://accounts.google.com');assert.equal(auth.searchParams.get('scope'),scope);assert.equal(auth.searchParams.get('access_type'),'offline');assert.equal(auth.searchParams.get('code_challenge'),challenge(states[0].code_verifier));assert(started.headers['Set-Cookie'].includes('HttpOnly; Secure; SameSite=Lax'));
  assert((await call('callback','GET',{state,code:'code'},{})).location.includes('failed'));assert.equal(exchanges.length,0);
- let connected=await call('callback','GET',{state,code:'code'},{cookie:browserCookie});assert(connected.location.includes('connected'));assert.equal(exchanges[0].get('code_verifier').length,43);assert(!connections[0].tokens.includes('refresh'));
+ let connected=await call('callback','GET',{state,code:'code'},{cookie:browserCookie});const returnURL=new URL(connected.location);assert.equal(returnURL.searchParams.get('googlecalendar'),'connected');assert.equal(returnURL.hash,'#connections');assert.equal(exchanges[0].get('code_verifier').length,43);assert(!connections[0].tokens.includes('refresh'));
  assert((await call('callback','GET',{state,code:'code'},{cookie:browserCookie})).location.includes('failed'));assert.equal(exchanges.length,1);
  let status=(await call('status')).body;assert.equal(status.connected,true);assert(!JSON.stringify(status).includes('tokens'));
  assert.equal((await call('sync')).code,200);assert.equal(events.length,2);assert.equal(pages,2);assert.equal(writes.filter(w=>w==='create-calendar').length,1);

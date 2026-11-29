@@ -4,10 +4,7 @@ export function createCalendarSync({getClient,getUser,needUser}){
  const google=createGoogleCalendar({getClient,getUser,needUser});
  let enabled=false,includeWorkouts=false,url='',error='',loading=false,generation=0;
  function render(workoutsPreference=includeWorkouts){
-  const panel=$('#calendar-sync-panel');
-  panel.innerHTML='<div class="card-head"><div><h2>Apple Calendar</h2><p>Subscribe to your RideVector training calendar.</p></div><button class="secondary" id="calendar-sync-open">Calendar sync settings</button></div><p>Apple Calendar updates on its own refresh schedule. Plans and races appear as all-day events. If you include recorded workouts, they appear at their recorded start times.</p>';
-  panel.insertAdjacentHTML('beforeend','<section id="google-calendar-panel" class="google-calendar-panel"></section>');google.render();
-  $('#calendar-sync-open').onclick=()=>{if(!needUser())return;$('#calendar-sync-dialog').showModal();load();};
+  google.render();
   $('#calendar-sync-state').textContent=error||(loading?'Loading calendar settings…':enabled?'Your private subscription link is enabled.':'Your Apple Calendar subscription is off.');
   $('#calendar-include-workouts').checked=workoutsPreference;
   $('#calendar-include-workouts').disabled=loading;
@@ -30,6 +27,7 @@ export function createCalendarSync({getClient,getUser,needUser}){
   try{const result=await request(action,workoutsPreference);if(token!==generation||getUser()?.id!==owner)return;enabled=result.enabled;includeWorkouts=result.includeWorkouts===true;url=result.url||'';}catch(e){if(token===generation)error=e.message;}finally{if(token===generation){loading=false;render();}}
  }
  function reset(){google.reset();generation++;enabled=false;includeWorkouts=false;url='';error='';loading=false;$('#calendar-sync-dialog').close();render();}
+ $('#calendar-sync-open').onclick=()=>{if(!needUser())return;$('#calendar-sync-dialog').showModal();load();};
  $('#calendar-include-workouts').onchange=event=>load('workouts',event.currentTarget.checked);
  $('#calendar-link-enable').onclick=()=>load('enable');
  $('#calendar-link-disable').onclick=()=>load('disable');

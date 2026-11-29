@@ -14,7 +14,7 @@ export function cleanPreferences(value,groups){
 }
 export const tourSteps=[
   {view:'overview',title:'Welcome to RideVector',text:'Your private home for rides and training. This quick tour shows you where to start. You can skip it now and reopen How to use anytime.'},
-  {view:'connections',title:'Bring your history together',text:'Connect Strava or Wahoo, upload FIT, GPX, TCX or CSV ride files, or add a ride manually. Strava is optional. Garmin workouts can come from exported FIT files; direct Garmin sync is not available yet.'},
+  {view:'connections',title:'Bring your history together',text:'Connect Strava or Wahoo, upload FIT, GPX, TCX or CSV ride files, or add a ride manually. Strava is optional. Garmin workouts can come from exported FIT files; direct Garmin sync is not available yet. Manage Apple and Google Calendar here too.'},
   {view:'overview',title:'Read your riding week',text:'Choose a date range to explore distance, climbing, riding time and trends. Weekly training recap keeps cycling totals together and shows other training workouts below them. Click a ride or workout name to see its details.'},
   {view:'training',title:'Make room for every workout',text:'All your training brings rides, runs, strength, elliptical and other workouts together. Filter by sport or period, import non-cycling FIT files, or log a workout. Use the calendar to plan sessions and rest days.'},
   {view:'races',title:'Plan your next start line',text:'Save your events in My Races. Coach can help build a practical riding plan around a race and your available time. Completed plans are check-ins; they do not add recorded miles.'},

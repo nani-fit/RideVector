@@ -7,6 +7,8 @@ const env={...process.env},originalFetch=globalThis.fetch;
 Object.assign(process.env,{GOOGLE_CALENDAR_CLIENT_ID:'client',GOOGLE_CALENDAR_CLIENT_SECRET:'client-secret',GOOGLE_CALENDAR_TOKEN_KEY:'a'.repeat(64),SUPABASE_URL:'https://google-calendar-test.invalid',SUPABASE_SECRET_KEY:'sb_secret_test',SUPABASE_PUBLISHABLE_KEY:'sb_publishable_test'});
 let tombstones=new Map();
 let connections=[],states=[],events=[],writes=[],exchanges=[],pages=0,refreshes=0,revoked=false,denyRevoke=false,allowScope=true,refreshToken=true,failWrite=false,includeWorkouts=false;
+let grantEmail=false,emailVerified=true,calendarRole='owner';
+const googleEmail='calendar-owner@example.test',googleEmailScope='https://www.googleapis.com/auth/userinfo.email';
 let sessions=[{id:'plan',title:'Endurance <b>ride</b>',session_date:'2026-12-01',session_type:'endurance',status:'planned',duration_min:90,notes:'PRIVATE NOTE'}],races=[{id:'race',name:'Two-day race',race_date:'2027-01-01',race_end_date:'2027-01-02'}];
 const rides=[{id:'ride',name:'Evening ride',started_at:'2026-12-01T22:15:00-05:00',duration_s:900,indoor:true,source:'manual',gps:'PRIVATE GPS'}];
 let workouts=[{id:'strength',name:'Strength session',sport:'strength',started_at:'2019-08-08T18:00:00Z',duration_s:1800,source:'manual',notes:'PRIVATE NOTE'}];
@@ -34,11 +36,17 @@ globalThis.fetch=async(input,options={})=>{
   const fields=new URLSearchParams(body);if(url.pathname==='/revoke'){revoked=true;assert.equal(fields.get('token'),'refresh');return new Response('',{status:denyRevoke?503:200});}
   assert.equal(fields.get('client_secret'),'client-secret');exchanges.push(fields);
   if(fields.get('grant_type')==='refresh_token'){refreshes++;return Response.json({access_token:'fresh-access',expires_in:3600});}
-  return Response.json({access_token:'access',...(refreshToken?{refresh_token:'refresh'}:{}),expires_in:3600,scope:allowScope?scope:'openid'});
+  return Response.json({access_token:'access',...(refreshToken?{refresh_token:'refresh'}:{}),expires_in:3600,scope:allowScope?[scope,...(grantEmail?['openid',googleEmailScope]:[])].join(' '):'openid'});
+ }
+ if(url.hostname==='openidconnect.googleapis.com'){
+  assert.equal(url.pathname,'/v1/userinfo');
+  assert.equal(options.headers.Authorization,'Bearer access');
+  return Response.json({email:googleEmail,email_verified:emailVerified,name:'Private profile data'});
  }
  assert.equal(url.hostname,'www.googleapis.com');assert.match(options.headers.Authorization,/^Bearer (access|fresh-access)$/);
  if(url.pathname==='/calendar/v3/calendars'){assert.equal(verb,'POST');writes.push('create-calendar');return Response.json({id:'app-calendar@google'});}
  assert.ok(url.pathname.startsWith('/calendar/v3/calendars/app-calendar%40google/events'));
+ if(url.searchParams.get('fields')==='accessRole')return Response.json({accessRole:calendarRole});
  const id=url.pathname.split('/')[6];
  if(verb==='GET'&&!id){pages++;assert.equal(url.searchParams.get('privateExtendedProperty').startsWith('rvOwner='),true);if(!url.searchParams.has('pageToken'))return Response.json({items:events.slice(0,1),nextPageToken:'second'});return Response.json({items:events.slice(1)});}
  if(verb==='GET')return Response.json(events.find(e=>e.id===id)||tombstones.get(id));
@@ -50,6 +58,11 @@ globalThis.fetch=async(input,options={})=>{
 };
 const response=()=>({headers:{},setHeader(k,v){this.headers[k]=v;},status(n){this.code=n;return this;},json(v){this.body=v;},redirect(n,url){this.code=n;this.location=url;}});
 async function call(action,method=action==='status'||action==='callback'?'GET':'POST',query={},headers={authorization:'Bearer session'}){const res=response();await handler({method,query:{action,...query},headers},res);return res;}
+async function confirmAccount(){
+ const started=await call('start');
+ const state=new URL(started.body.url).searchParams.get('state');
+ return call('callback','GET',{state,code:'confirm-account'},{cookie:started.headers['Set-Cookie'].split(';')[0]});
+}
 try{
  const encrypted=seal({access:'private'},user);assert(!encrypted.includes('private'));assert.deepEqual(unseal(encrypted,user),{access:'private'});assert.throws(()=>unseal(encrypted,other));
  const mapped=calendarEvents(user,[...sessions,{...sessions[0],id:'skip',status:'skipped'},{...sessions[0],id:'arch',archived:true},{...sessions[0],id:'bad',session_date:'2026-02-30'}],races);
@@ -58,13 +71,28 @@ try{
  assert.equal((await call('start','POST',{},{})).code,401);
  delete process.env.GOOGLE_CALENDAR_CLIENT_ID;assert.equal(configured(),false);assert.deepEqual((await call('status')).body,{configured:false,connected:false});assert.equal((await call('start')).code,503);process.env.GOOGLE_CALENDAR_CLIENT_ID='client';
  let started=await call('start');assert.equal(started.code,200);const auth=new URL(started.body.url),state=auth.searchParams.get('state'),browserCookie=started.headers['Set-Cookie'].split(';')[0];
- assert.equal(auth.origin,'https://accounts.google.com');assert.equal(auth.searchParams.get('scope'),scope);assert.equal(auth.searchParams.get('access_type'),'offline');assert.equal(auth.searchParams.get('code_challenge'),challenge(states[0].code_verifier));assert(started.headers['Set-Cookie'].includes('HttpOnly; Secure; SameSite=Lax'));
+ assert.equal(auth.origin,'https://accounts.google.com');assert.equal(auth.searchParams.get('scope'),'openid email '+scope);assert.equal(auth.searchParams.get('access_type'),'offline');assert.equal(auth.searchParams.get('code_challenge'),challenge(states[0].code_verifier));assert(started.headers['Set-Cookie'].includes('HttpOnly; Secure; SameSite=Lax'));
  assert((await call('callback','GET',{state,code:'code'},{})).location.includes('failed'));assert.equal(exchanges.length,0);
  let connected=await call('callback','GET',{state,code:'code'},{cookie:browserCookie});const returnURL=new URL(connected.location);assert.equal(returnURL.searchParams.get('googlecalendar'),'connected');assert.equal(returnURL.hash,'#connections');assert.equal(exchanges[0].get('code_verifier').length,43);assert(!connections[0].tokens.includes('refresh'));
  assert((await call('callback','GET',{state,code:'code'},{cookie:browserCookie})).location.includes('failed'));assert.equal(exchanges.length,1);
- let status=(await call('status')).body;assert.equal(status.connected,true);assert(!JSON.stringify(status).includes('tokens'));
+ let status=(await call('status')).body;assert.equal(status.connected,true);assert.equal(status.accountEmail,null);assert(!JSON.stringify(status).includes('tokens'));
  assert.equal((await call('sync')).code,200);assert.equal(events.length,2);assert.equal(pages,2);assert.equal(writes.filter(w=>w==='create-calendar').length,1);
  writes=[];await call('sync');assert.deepEqual(writes,[]);
+ const existingSync=connections[0].last_synced_at,legacyTokens=connections[0].tokens;
+ grantEmail=true;emailVerified=false;
+ assert.match((await confirmAccount()).location,/googlecalendar=account_unavailable/);
+ assert.equal(connections[0].tokens,legacyTokens);
+ emailVerified=true;calendarRole='writer';
+ assert.match((await confirmAccount()).location,/googlecalendar=different_account/);
+ assert.equal(connections[0].tokens,legacyTokens);
+ calendarRole='owner';
+ assert.match((await confirmAccount()).location,/googlecalendar=account_confirmed/);
+ assert.equal(connections[0].calendar_id,'app-calendar@google');
+ assert.equal(connections[0].last_synced_at,existingSync);
+ assert.deepEqual(writes,[]);
+ assert(!connections[0].tokens.includes(googleEmail));
+ assert.equal((await call('status')).body.accountEmail,googleEmail);
+ assert.equal((await call('status','GET',{},{})).code,401);
  includeWorkouts=true;
  assert.equal((await call('sync')).code,200);assert.equal(events.length,4);
  const recordedRide=events.find(e=>e.extendedProperties.private.rvSource==='ride:ride');
@@ -82,14 +110,14 @@ try{
  const foreign={id:'foreign',summary:'Unrelated Google event',extendedProperties:{private:{rvOwner:'different-owner'}}};events.push(foreign);
  sessions=[{...sessions[0],status:'completed'}];races=[{...races[0],archived:true}];await call('sync');assert.equal(events.length,2);assert.equal(events.find(e=>e.id===mapped[0].id).summary.startsWith('Completed'),true);assert(events.includes(foreign));
  races=[{...races[0],archived:false}];assert.equal((await call('sync')).code,200);assert.equal(events.length,3);assert.equal(events.find(e=>e.id===mapped[1].id).status,'confirmed');races=[{...races[0],archived:true}];await call('sync');
- connections[0].expires_at=0;await call('sync');assert.equal(refreshes,1);assert.equal(unseal(connections[0].tokens,user).refresh,'refresh');
+ connections[0].expires_at=0;await call('sync');assert.equal(refreshes,1);assert.equal(unseal(connections[0].tokens,user).refresh,'refresh');assert.equal((await call('status')).body.accountEmail,googleEmail);
  connections[0].busy_until=new Date(Date.now()+30000).toISOString();assert.equal((await call('sync')).code,409);connections[0].busy_until=null;
  sessions=[{...sessions[0],title:'Changed again'}];failWrite=true;assert.equal((await call('sync')).code,502);assert.equal(connections[0].busy_until,null);assert.equal((await call('sync')).code,200);
  // Large syncs are resumable without duplicate calendars or events.
  sessions=Array.from({length:65},(_,i)=>({...sessions[0],id:'bulk-'+i}));const partial=await call('sync');assert.equal(partial.body.hasMore,true);assert.equal(partial.body.writes,60);assert.equal((await call('sync')).body.hasMore,false);assert.equal(events.filter(e=>e.extendedProperties?.private?.rvOwner!=='different-owner').length,65);
  sessions=[];await call('sync');await call('sync');assert.equal(events.length,1);
  // An in-flight, consumed authorization cannot reconnect after disconnect.
- started=await call('start');const pending=states[0];denyRevoke=true;const disconnected=await call('disconnect');assert.equal(disconnected.body.revocationPending,true);assert.equal(revoked,true);assert.equal(connections[0].tokens,null);assert.equal(states.length,0);assert.equal(events.length,1);
+ started=await call('start');const pending=states[0];denyRevoke=true;const disconnected=await call('disconnect');assert.equal(disconnected.body.revocationPending,true);assert.equal(revoked,true);assert.equal(connections[0].tokens,null);assert.equal((await call('status')).body.accountEmail,null);assert.equal(states.length,0);assert.equal(events.length,1);
  states.push(pending);const expiredReturn=await call('callback','GET',{state:new URL(started.body.url).searchParams.get('state'),code:'late'},{cookie:started.headers['Set-Cookie'].split(';')[0]});assert(expiredReturn.location.includes('failed'));assert.equal(connections[0].tokens,null);
  // Denial and incomplete permission/token grants never create a connection.
  for(const mode of ['denied','scope','refresh']){started=await call('start');const q={state:new URL(started.body.url).searchParams.get('state'),code:'code'};if(mode==='denied')q.error='access_denied';allowScope=mode!=='scope';refreshToken=mode!=='refresh';const result=await call('callback','GET',q,{cookie:started.headers['Set-Cookie'].split(';')[0]});assert(result.location.includes(mode==='denied'?'denied':'failed'));assert.equal(connections[0].tokens,null);}
@@ -101,9 +129,11 @@ const previousDocument=globalThis.document;
 globalThis.document={getElementById(id){if(!controls.has(id))controls.set(id,{});return controls.get(id);}};
 try{
  const batches=[{hasMore:true,writes:60},{hasMore:true,writes:60},{hasMore:false,writes:3}];
- globalThis.fetch=async url=>Response.json(url.endsWith('/sync')?batches.shift():{configured:true,connected:true});
+ globalThis.fetch=async url=>Response.json(url.endsWith('/sync')?batches.shift():{configured:true,connected:true,accountEmail:googleEmail});
  const ui=createGoogleCalendar({getUser:()=>({id:user}),needUser:()=>true,getClient:()=>({auth:{getSession:async()=>({data:{session:{access_token:'test'}}})}})});
  await ui.load();
+ assert.equal(controls.get('google-calendar-account').textContent,'Connected as '+googleEmail);
+ assert.equal(controls.get('google-calendar-confirm-account').hidden,true);
  await controls.get('google-calendar-sync').onclick();
  assert.equal(batches.length,0);
  assert.match(controls.get('google-calendar-state').textContent,/is synced/);

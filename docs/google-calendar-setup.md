@@ -1,6 +1,6 @@
 # Google Calendar setup
 
-Google Calendar connects a signed-in RideVector account through Google's server-side OAuth consent flow. It uses only `https://www.googleapis.com/auth/calendar.app.created`, which limits access to secondary calendars created by this app. It does not sign the rider into RideVector and does not request access to the rider's primary calendar.
+Google Calendar connects a signed-in RideVector account through Google's server-side OAuth consent flow. It uses `https://www.googleapis.com/auth/calendar.app.created` for secondary calendars created by this app and `openid email` for the verified Google email displayed on Connections. It does not sign the rider into RideVector and does not request access to the rider's primary calendar.
 
 ## Google Cloud Console
 
@@ -9,7 +9,7 @@ For the current preview, create a testing project (for example **RideVector Prev
 1. Enable **Google Calendar API** under APIs & Services → Library.
 2. Open **Google Auth Platform → Branding** (Get started for a new project). Set the application name, user support email and developer contact email. Review and accept Google's required developer terms yourself.
 3. Under **Audience**, choose **External**, leave the preview in Testing, and add your own Google email under **Test users**. Only listed test accounts can authorize while Testing. Google test-mode refresh tokens can expire after seven days; reconnect when requested.
-4. Under **Data Access → Add or remove scopes**, add only `https://www.googleapis.com/auth/calendar.app.created`. If not in the picker, enter the scope manually and save it.
+4. Under **Data Access → Add or remove scopes**, add `https://www.googleapis.com/auth/calendar.app.created`, `openid` and `https://www.googleapis.com/auth/userinfo.email`. If a scope is missing from the picker, enter it manually and save.
 5. Under **Clients → Create client**, choose **Web application**. Add the exact redirect URI below. JavaScript origins are not required by this server-side flow. Do not use the Supabase Auth callback URI for this calendar connection.
 6. Copy the client ID and secret into Vercel's environment settings, not chat or source files.
 
@@ -52,7 +52,7 @@ For Production later, use the production project's client ID/secret and `GOOGLE_
 
 Migration `20261128215259_private_google_calendar_connections.sql` creates two server-only tables with RLS and no anonymous/authenticated grants. Tokens use AES-256-GCM with the RideVector account ID as authenticated associated data. OAuth state is single-use, browser-cookie bound, expires after ten minutes and uses PKCE. Connect, reconnect, sync and disconnect mutations use an account lease; disconnect invalidates pending OAuth attempts. No credentials are stored in browser storage or Auth metadata.
 
-After configuration, sign in to RideVector and open **Connections → Google Calendar → Sign in with Google**. Choose your Google test account and grant the requested permission. On return, choose **Sync now**. The first sync creates **RideVector training** in that Google account, then sends saved plans and races as all-day private entries. Check the correct Google account under Other calendars/My calendars if it is not immediately visible. The Open Google Calendar shortcut opens Google's default signed-in account; switch accounts there if necessary.
+After configuration, sign in to RideVector and open **Connections → Google Calendar → Sign in with Google**. Choose your Google test account and grant the requested permission. On return, Connections displays the Google email if it was shared. For earlier connections, choose **Confirm Google account** and select the account that manages the existing RideVector calendar. Then choose **Sync now** when you want to send updates. The first sync creates **RideVector training** in that Google account, then sends saved plans and races as all-day private entries. Check the correct Google account under Other calendars/My calendars if it is not immediately visible. The Open Google Calendar shortcut opens Google's default signed-in account; switch accounts there if necessary.
 
 Google and Apple export saved plan and race titles, dates, target minutes and completion status as all-day entries. Turn on **Include recorded workouts** in **Connections → Calendar sync settings** to add cycling and other workouts to both exports. Workout entries share titles, sports, start times and recorded durations. The setting starts off, including for existing subscriptions. Changing it takes effect after the next Google sync or Apple refresh. GPS, sensor data and personal notes stay in RideVector. Edits in Google are not imported; future sync overwrites changes to RideVector-managed entries. Archived/deleted/skipped source entries are removed on the next sync. Unrelated Google events are left alone. IDs are stable, so retries update entries instead of duplicating them. Keep RideVector open during a large sync so it can continue through each batch. Choose Sync now again if it pauses.
 

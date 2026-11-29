@@ -21,6 +21,11 @@
         "type": "improved",
         "title": "Manage both calendars in Connections",
         "text": "Open Connections to find Google Calendar sync, your Apple Calendar subscription and the shared workout setting. Google sign-in returns you to Connections. Existing connections and subscription links work from the new location."
+      },
+      {
+        "type": "improved",
+        "title": "See which Google account is connected",
+        "text": "The Google Calendar card in Connections shows the verified email for the account used to sync. For an existing connection, choose Confirm Google account and allow Google to share your email. Confirming the account keeps your existing RideVector calendar and its events."
       }
     ]
   },

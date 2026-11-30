@@ -26,6 +26,11 @@
         "type": "improved",
         "title": "See which Google account is connected",
         "text": "The Google Calendar card in Connections shows the verified email for the account used to sync. For an existing connection, choose Confirm Google account and allow Google to share your email. Confirming the account keeps your existing RideVector calendar and its events."
+      },
+      {
+        "type": "fixed",
+        "title": "Easier-to-read zone settings in Training",
+        "text": "The Power & heart-rate zones card now aligns its content with the header and gives the zone lists, setup instructions and How zones work enough space on desktop and mobile."
       }
     ]
   },

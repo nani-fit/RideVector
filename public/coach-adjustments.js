@@ -1,11 +1,11 @@
 import {monday} from './rides.js';
-import {dateKey,calendarDate,addDays} from './planner.js';
+import {dateKey,calendarDate,addDays,isCyclingSession} from './planner.js';
 export const adaptivePlan=s=>s?.coach_key?.startsWith('coach:')&&s.notes?.startsWith('Adaptive coach draft ·');
 export const canonicalCoachKey=key=>String(key||'').replace(/^locked:/,'');
 export function trainingAdjustment({profile,baseline,rides,sessions,checkin,now}){
  const today=dateKey(now),start=monday(now),lastStart=addDays(start,-7),last=rides.filter(r=>new Date(r.started_at)>=lastStart&&new Date(r.started_at)<start);
  const lastMinutes=last.reduce((sum,r)=>sum+Math.max(0,Number(r.duration_s)||0)/60,0),lastDays=new Set(last.map(r=>dateKey(r.started_at))).size;
- const due=sessions.filter(s=>!s.archived&&s.session_type!=='rest'&&s.session_date>=dateKey(addDays(now,-14))&&s.session_date<today);
+ const due=sessions.filter(s=>!s.archived&&isCyclingSession(s.session_type)&&s.session_date>=dateKey(addDays(now,-14))&&s.session_date<today);
  const days=[...new Set(due.map(s=>s.session_date))];
  let missedDays=0;
  for(const day of days){const plans=due.filter(s=>s.session_date===day);if(plans.some(s=>s.status==='completed'))continue;const actual=rides.filter(r=>new Date(r.started_at)<=now&&dateKey(r.started_at)===day).reduce((sum,r)=>sum+Math.max(0,Number(r.duration_s)||0)/60,0);const target=plans.reduce((sum,s)=>sum+(Number(s.duration_min)||15),0);if(actual<target*.5)missedDays++;}
@@ -20,10 +20,10 @@ export function missedAllocationMinutes({allocation,start,rides,sessions,now}){
  const today=dateKey(now);let expected=0,credit=0;
  for(let day=0;day<7;day++){
   const date=dateKey(addDays(start,day));if(date>=today)continue;
-  const due=sessions.filter(s=>!s.archived&&s.session_type!=='rest'&&s.session_date===date);
+  const due=sessions.filter(s=>!s.archived&&isCyclingSession(s.session_type)&&s.session_date===date);
   if(due.length)expected+=Math.min(allocation.get(day)||0,due.reduce((s,p)=>s+(Number(p.duration_min)||(allocation.get(day)||0)),0));
   const actual=rides.filter(r=>new Date(r.started_at)<=now&&dateKey(r.started_at)===date).reduce((s,r)=>s+Math.max(0,Number(r.duration_s)||0)/60,0);
-  const completed=sessions.filter(s=>!s.archived&&s.status==='completed'&&s.session_type!=='rest'&&s.session_date===date).reduce((s,p)=>s+(Number(p.duration_min)||0),0);
+  const completed=sessions.filter(s=>!s.archived&&s.status==='completed'&&isCyclingSession(s.session_type)&&s.session_date===date).reduce((s,p)=>s+(Number(p.duration_min)||0),0);
   credit+=Math.max(actual,completed);
  }
  return Math.max(0,expected-credit);

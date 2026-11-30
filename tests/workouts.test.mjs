@@ -27,6 +27,13 @@ test('FIT imports Garmin strength, elliptical, runs and mobility with stable ori
  const base={startTime:workout.started_at,totalTimerTime:1800};
  const data={fileIdMesgs:[{type:'activity'}],sessionMesgs:[{...base,sport:'cycling',totalDistance:10000},{...base,sport:'training',subSport:'strength_training'},{...base,sport:4,subSport:15},{...base,sport:1,totalDistance:5000},{...base,sport:10,subSport:43}]};
  const rows=workoutsFromFITMessages(data,'Garmin.fit');assert.deepEqual(rows.map(w=>w.sport),['strength','elliptical','running','yoga']);assert.deepEqual(rows.map(w=>w._sessionIndex),[1,2,3,4]);assert.equal(rows[0].distance_m,null);assert.equal(rows[2].distance_m,5000);
+ const [run]=workoutsFromFITMessages({...data,sessionMesgs:[data.sessionMesgs[3]],recordMesgs:[
+  {timestamp:'2026-11-27T12:00:00Z',heartRate:122,positionLat:40,positionLong:-73},
+  {timestamp:'2026-11-27T12:01:00Z',heartRate:140,positionLat:40.01,positionLong:-73.01},
+  {timestamp:'2026-11-27T13:00:00Z',heartRate:999}
+ ]});
+ assert.deepEqual(run.detail_payload.streams.heartrate,[122,140]);
+ assert.deepEqual(run.detail_payload.streams.latlng,[[40,-73],[40.01,-73.01]]);
  assert.throws(()=>workoutsFromFITMessages({...data,fileIdMesgs:[{type:'workout'}]}));
  assert.throws(()=>workoutsFromFITMessages({...data,sessionMesgs:[{...base,totalTimerTime:0}]}));
 });
@@ -47,4 +54,29 @@ test('Wahoo sync hydrates and persists non-cycling workouts with authenticated o
  const res={setHeader(){},status(){return this;},json(data){this.data=data;}};
  await createSync(d)({method:'POST',query:{}},res);assert.equal(res.data.workoutsImported,1);assert.equal(res.data.imported,0);assert.deepEqual(res.data.skipped,{});
  const saved=calls.find(c=>c.path.startsWith('training_workouts?')).options.body;assert.equal(saved[0].user_id,'owner');assert.equal(saved[0].sport,'elliptical');assert.ok(!calls.some(c=>c.path.startsWith('rides?')));
+});
+
+test('Wahoo detail uses the owned workout and ignores recording URLs outside the Wahoo CDN',async()=>{
+ const {createWorkoutDetail}=await import('../lib/wahoo-workout-detail.mjs');
+ const calls=[];
+ const handler=createWorkoutDetail({
+  method(){},identify:async()=>'owner',db:async path=>{
+   assert.match(path,/user_id=eq\.owner/);
+   return [{source:'wahoo',source_id:'42',started_at:workout.started_at}];
+  },
+  connection:async()=>true,acquire:async()=>({}),access:async()=>'token',
+  wahoo:async(path,token)=>{
+   assert.equal(path,'workouts/42/workout_summary');
+   assert.equal(token,'token');
+   return {duration_active_accum:'1800',heart_rate_avg:'143',file:{url:'https://external.invalid/file.fit'}};
+  },
+  release:async()=>calls.push('released'),download:async()=>calls.push('downloaded'),
+  json:(res,code,data)=>Object.assign(res,{code,data})
+ });
+ const response={};
+ await handler({query:{workout:'00000000-0000-4000-a000-000000000001'}},response);
+ assert.equal(response.code,200);
+ assert.equal(response.data.summary.average_hr,143);
+ assert.deepEqual(response.data.streams,{});
+ assert.deepEqual(calls,['released']);
 });

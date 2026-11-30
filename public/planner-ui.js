@@ -4,13 +4,16 @@ import {renderWorkoutRecap} from './workout-recap.js';
 import {formatRidingTime,ridingTimeBreakdown} from './riding-time.js';
 import {miles,feet,metersFromMiles} from './units.js';
 import {monday} from './rides.js';
-import {SESSION_TYPES,dateKey,calendarDate,addDays,validateSession,weeklyRecap,personalRecords,dayEvents,monthCells} from './planner.js';
+import {CYCLING_SESSION_TYPES,SESSION_TYPES,dateKey,calendarDate,addDays,validateSession,weeklyRecap,personalRecords,dayEvents,monthCells} from './planner.js';
 const $=selector=>document.querySelector(selector);
 const esc=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const fmt=(value,d=0)=>Number(value).toLocaleString(undefined,{maximumFractionDigits:d});
 const label=value=>new Date(value).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
 const duration=formatRidingTime;
 export function createPlanner({getClient,getUser,getRides,getRaces,getWorkouts=()=>[],getWorkoutStatus=()=>'',needUser,notify,openTraining,openRaces,onChange=()=>{}}){
+ const sessionType=$('#session-form [name=session_type]');
+ const options=types=>Object.entries(types).map(([key,name])=>`<option value="${esc(key)}">${esc(name)}</option>`).join('');
+ sessionType.innerHTML=`<optgroup label="Cycling">${options(CYCLING_SESSION_TYPES)}</optgroup><optgroup label="Other exercise">${options(sports)}</optgroup><option value="rest">Rest day</option>`;
  let sessions=[],selected=dateKey(new Date()),month=calendarDate(selected),week=monday(new Date()),editing=null,includeArchived=false,error='';
  const clearError=()=>{$('#planner-error').textContent=error;};
  function renderRecap(target){
@@ -35,14 +38,14 @@ export function createPlanner({getClient,getUser,getRides,getRaces,getWorkouts=(
    ...events.rides.map(r=>`<article class="agenda-entry cycling-agenda"><span class="pill calendar-ride">Cycling · recorded ride</span><h3><button class="record-ride" data-ride="${esc(r.id)}">${esc(r.name)} ↗</button></h3><p>${r.indoor?'Indoor cycling · ':''}${duration(r.duration_s)}${r.distance_m==null?' · Distance not recorded':' · '+fmt(miles(r.distance_m),1)+' mi'}${r.indoor&&r.elevation_m===0?'':' · '+fmt(feet(r.elevation_m))+' ft'}</p></article>`),
    ...events.workouts.map(w=>`<article class="agenda-entry workout-agenda"><span class="pill calendar-workout">${esc(sports[w.sport]||'Other workout')} · recorded workout</span><h3>${workoutNameButton(w)}</h3><p>${duration(w.duration_s)}${w.distance_m==null?'':' · '+fmt(miles(w.distance_m),1)+' mi'}${w.average_hr==null?'':' · '+fmt(w.average_hr)+' bpm'}${w.calories==null?'':' · '+fmt(w.calories)+' kcal'}</p></article>`),
    ...events.sessions.map(s=>`<article class="agenda-entry ${s.archived?'archived-session':''}"><span class="pill">${esc(SESSION_TYPES[s.session_type])} · ${s.archived?'archived':esc(s.status)}</span><h3>${esc(s.title)}</h3><p>${[s.duration_min?fmt(s.duration_min)+' min target':'',s.distance_m?fmt(miles(s.distance_m),1)+' mi target':''].filter(Boolean).join(' · ')}</p>${s.notes?`<p class="session-notes">${esc(s.notes)}</p>`:''}<div class="race-actions"><button class="text-button" data-edit-session="${esc(s.id)}">Edit plan</button>${s.archived?`<button class="text-button" data-restore-session="${esc(s.id)}">Restore plan</button>`:s.status!=='completed'?`<button class="text-button" data-complete-session="${esc(s.id)}">Mark completed</button>`:''}</div></article>`)
-  ].join('')||'<div class="empty-state"><h3>A little space in your calendar.</h3><p>Plan a ride or rest day here. Recorded rides, other workouts and saved races appear automatically.</p></div>';
+  ].join('')||'<div class="empty-state"><h3>A little space in your calendar.</h3><p>Plan a workout or rest day here. Recorded rides, other workouts and saved races appear automatically.</p></div>';
   $('#calendar-show-archived').checked=includeArchived;$('#calendar-workout-status').textContent=getWorkoutStatus();clearError();
  }
  function render(){renderCalendar();for(const id of ['#dashboard-recap','#training-recap'])renderRecap($(id));for(const id of ['#dashboard-records','#training-records'])renderRecords($(id));onChange();}
  function reset(){sessions=[];selected=dateKey(new Date());month=calendarDate(selected);week=monday(new Date());editing=null;error='';includeArchived=false;$('#session-dialog').close();render();}
  async function load(){const user=getUser();if(!user){reset();return;}const owner=user.id;try{let rows=[];for(let offset=0;;offset+=500){const result=await getClient().from('training_sessions').select('*').order('session_date').order('id').range(offset,offset+499);if(result.error)throw result.error;if(getUser()?.id!==owner)return;rows.push(...result.data);if(result.data.length<500)break;}sessions=rows;error='';render();}catch(e){if(getUser()?.id===owner){error='Could not load training plans: '+e.message;clearError();}}}
  function restFields(){const rest=$('#session-form [name=session_type]').value==='rest';for(const name of ['duration','distance']){const input=$('#session-form [name='+name+']');input.disabled=rest;if(rest)input.value='';}}
- function open(session=null){if(!needUser())return;editing=session?.id||null;const form=$('#session-form');form.reset();$('#session-dialog-title').textContent=session?'Edit training plan':'Plan your next ride';$('#session-message').textContent='';$('#archive-session').hidden=!session||session.archived;form.elements.namedItem('session_date').value=session?.session_date||selected;
+ function open(session=null){if(!needUser())return;editing=session?.id||null;const form=$('#session-form');form.reset();$('#session-dialog-title').textContent=session?'Edit training plan':'Plan a session';$('#session-message').textContent='';$('#archive-session').hidden=!session||session.archived;form.elements.namedItem('session_date').value=session?.session_date||selected;
   if(session){for(const name of ['title','session_type','status','notes'])form.elements.namedItem(name).value=session[name];form.elements.namedItem('duration').value=session.duration_min??'';form.elements.namedItem('distance').value=session.distance_m==null?'':miles(session.distance_m).toFixed(2);}restFields();$('#session-dialog').showModal();}
  async function patch(id,values,button){if(!getUser())return;const owner=getUser().id;button.disabled=true;try{const result=await getClient().from('training_sessions').update(values).eq('id',id).eq('user_id',owner).select('id').single();if(result.error)throw result.error;if(getUser()?.id!==owner)return;await load();$('#session-dialog').close();notify(values.archived===true?'Plan archived. Enable Show archived plans on its date to restore it.':'Training plan updated.');}catch(e){if(getUser()?.id===owner){error=e.message;clearError();$('#session-message').textContent=e.message;}}finally{button.disabled=false;}}
  $('#session-form [name=session_type]').onchange=restFields;

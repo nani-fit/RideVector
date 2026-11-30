@@ -11,5 +11,11 @@ test('details show recorded metrics, distinguish absent data from zero and escap
  const html=workoutDetailHTML(workout);for(const text of ['Functional strength','Lunch strength','45 min','135','220','Manual entry','Not recorded'])assert.ok(html.includes(text),text);
  const zero=workoutDetailHTML({...workout,distance_m:0,average_hr:null,calories:0});assert.ok(zero.includes('0 <small>mi'));assert.ok(zero.includes('0 <small>kcal'));assert.ok(zero.includes('Not recorded'));
  const copies=workoutDetailHTML({...workout,_copies:[workout,{...workout,source:'strava',name:'<script>bad</script>'}]});assert.ok(copies.includes('Recording sources'));assert.ok(copies.includes('Strava'));assert.ok(copies.includes('&lt;script&gt;'));assert.ok(!copies.includes('<script>'));
- assert.ok(html.includes('sensor graphs'));assert.ok(html.includes('not stored'));
+ assert.match(html,/no route or chartable sensor samples/);
+ const recording=workoutDetailHTML(workout,{source:'strava',summary:{max_hr:168},streams:{time:[0,10],heartrate:[120,138],latlng:[[40,-80],[41,-79]]}});
+ assert.match(recording,/workout-route-map/);
+ assert.match(recording,/workout-heartrate/);
+ assert.match(recording,/Peak heart rate/);
+ assert.match(recording,/168/);
+ assert.doesNotMatch(recording,/workout-watts/);
 });

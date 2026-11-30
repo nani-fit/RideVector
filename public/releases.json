@@ -31,6 +31,16 @@
         "type": "fixed",
         "title": "Easier-to-read zone settings in Training",
         "text": "The Power & heart-rate zones card now aligns its content with the header and gives the zone lists, setup instructions and How zones work enough space on desktop and mobile."
+      },
+      {
+        "type": "new",
+        "title": "Plan any supported exercise",
+        "text": "Use Plan a session in Training to schedule cycling, running, strength, elliptical, walking and hiking, swimming, rowing, yoga and mobility, other workouts, or a rest day. Save an optional duration and distance target. Your plans also appear in the calendar exports, and cycling targets use cycling sessions."
+      },
+      {
+        "type": "improved",
+        "title": "Open a fuller view of your recorded workouts",
+        "text": "Select a non-cycling workout in Training to see a route map and charts for available recorded samples, such as heart rate, speed, elevation, and distance. Strava and Wahoo supply details when available from a connected account. New FIT imports keep recorded details, and reimporting an older FIT file adds them to the existing entry. Manual workouts and recordings without samples show their available summaries."
       }
     ]
   },

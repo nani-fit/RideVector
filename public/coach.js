@@ -1,7 +1,7 @@
 import {trainingAdjustment,missedAllocationMinutes,canonicalCoachKey} from './coach-adjustments.js';
 import {coachEvidence,coachTime} from './coach-load.js';
 import {monday} from './rides.js';
-import {dateKey,calendarDate,addDays,validCalendarDate} from './planner.js';
+import {dateKey,calendarDate,addDays,validCalendarDate,isCyclingSession} from './planner.js';
 import {miles,metersFromMiles} from './units.js';
 const DAY_MS=86400000;
 const dayNumber=value=>{const d=typeof value==='string'?calendarDate(value):value;return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/DAY_MS;};
@@ -86,7 +86,7 @@ export function buildCoachWeek({profile,races,rides,sessions=[],checkin=null,rec
  reasons.unshift(`Baseline: ${coachTime(baseline.minutes)}/week from ${baseline.source==='history'?'the previous four complete weeks (including zero-ride weeks)': 'your setup'}.`);
  reasons.push(`Targets fit your ${profile.weekly_minutes/60}-hour weekly budget and ${profile.long_minutes/60}-hour session limit. Distance uses your ${profile.planning_mph} mph planning pace.`);
  const actualRides=rides.filter(r=>new Date(r.started_at)<=now),actual=rideTotals(actualRides,start,end),focus={road:'Practice predictable group riding and controlled pacing with an experienced group.',gravel:'Practice handling on similar surfaces and test your repair/resupply setup.',mtb:'Practice familiar technical skills and controlled line choice on similar terrain.',tt:'Rehearse sustainable, even pacing and a familiar riding position.',crit:'Practice cornering and predictable pack skills in a supervised setting.',sportive:'Practice steady endurance pacing and your familiar food and drink routine.'}[race.race_type]||'Practice the demands of your event on familiar rides.';
- const priorPlans=sessions.filter(s=>!s.archived&&s.status==='planned'&&s.session_date>=today&&s.session_date>=weekKey&&s.session_date<dateKey(end));
+ const priorPlans=sessions.filter(s=>!s.archived&&s.status==='planned'&&(isCyclingSession(s.session_type)||s.session_type==='rest')&&s.session_date>=today&&s.session_date>=weekKey&&s.session_date<dateKey(end));
   const committedMinutes=priorPlans.reduce((sum,s)=>sum+(Number(s.duration_min)||((Number(s.distance_m)||0)/1609.344/profile.planning_mph*60)),0);
   let remainingBudget=Math.max(0,(plannedMinutes-actual.minutes)-committedMinutes);
   const remainingAllocation=new Map();

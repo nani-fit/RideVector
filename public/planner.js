@@ -1,5 +1,8 @@
 import {monday} from './rides.js';
-export const SESSION_TYPES={easy:'Easy ride',endurance:'Endurance',tempo:'Tempo',intervals:'Intervals',rest:'Rest day'};
+import {sports} from './workouts.js';
+export const CYCLING_SESSION_TYPES={cycling:'Cycling',easy:'Easy ride',endurance:'Endurance ride',tempo:'Tempo ride',intervals:'Cycling intervals'};
+export const SESSION_TYPES={...CYCLING_SESSION_TYPES,...sports,rest:'Rest day'};
+export const isCyclingSession=type=>type==null||Object.hasOwn(CYCLING_SESSION_TYPES,type);
 export const dateKey=value=>{const d=new Date(value);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
 export const calendarDate=key=>new Date(`${key}T00:00:00`);
 export const addDays=(value,days)=>{const d=new Date(value);d.setDate(d.getDate()+days);return d;};
@@ -24,7 +27,7 @@ export function weeklyRecap(rides,sessions,week,now=new Date()){
  const start=monday(week),fullEnd=addDays(start,7),today=calendarDate(dateKey(now)),end=new Date(Math.max(start.getTime(),Math.min(fullEnd.getTime(),addDays(today,1).getTime())));
  let dayCount=0;for(let d=new Date(start);d<end;d=addDays(d,1))dayCount++;
  const previousStart=addDays(start,-7),previousEnd=addDays(previousStart,dayCount);
- const planned=sessions.filter(s=>!s.archived&&s.session_type!=='rest'&&s.session_date>=dateKey(start)&&s.session_date<dateKey(end));
+ const planned=sessions.filter(s=>!s.archived&&isCyclingSession(s.session_type)&&s.session_date>=dateKey(start)&&s.session_date<dateKey(end));
  return {start,end,fullEnd,partial:end<fullEnd,current:summarize(rides,start,end),previous:summarize(rides,previousStart,previousEnd),previousStart,previousEnd,planned:planned.length,completed:planned.filter(s=>s.status==='completed').length};
 }
 export function personalRecords(rides,now=new Date()){

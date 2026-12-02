@@ -4,6 +4,10 @@
   "outputDirectory": "public",
   "rewrites": [
     {
+      "source": "/api/whoop/:whoopAction",
+      "destination": "/api/wahoo/whoop?whoopAction=:whoopAction"
+    },
+    {
       "source": "/api/google-health/:googleHealthAction",
       "destination": "/api/wahoo/google-health?googleHealthAction=:googleHealthAction"
     },

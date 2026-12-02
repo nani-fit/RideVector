@@ -20,7 +20,7 @@ export function createWorkspace({getClient,getUser,getView,showView,needUser,can
   group('overview',overview,[...overview.children].filter(node=>!node.classList.contains('range-toolbar')),['Your riding numbers','Race coach','Weekly training recap','Distance chart','Weekly goal','Fitness and fatigue','Your races','Personal records','Training shortcut','Recent rides','Connections and privacy'],'overview');
   group('stats',stats,[...stats.children],['Distance','Climbing','Riding time','Ride count'],'overview');
   const footer=overview.querySelector('.bottom-grid');group('footer',footer,[...footer.children],['Bring your rides','Your privacy'],'overview');
-  for(const [view,names] of [['training',['All your training','Power and heart-rate zones','Training calendar','Weekly training recap','Personal records']],['connections',['Wahoo connection','Strava connection','File imports','Calendar connections']]]){
+  for(const [view,names] of [['training',['All your training','Power and heart-rate zones','Training calendar','Weekly training recap','Personal records']],['connections',['Wahoo connection','Strava connection','File imports','Google Health','WHOOP','Calendar connections']]]){
     const root=$(view+'-view');group(view,root,[...root.children],names,view);
   }
   function currentKeys(g){return [...g.root.children].map(node=>node.dataset.layoutKey).filter(key=>g.items.some(item=>item.key===key));}

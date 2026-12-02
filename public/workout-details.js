@@ -6,7 +6,7 @@ import {card,graph,bindGraph,routeCoordinates,mountActivityMap} from './details.
 
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=(value,digits=0)=>Number(value).toLocaleString(undefined,{maximumFractionDigits:digits});
-const source=value=>({manual:'Manual entry',fit:'FIT file',strava:'Strava',wahoo:'Wahoo'})[value]||String(value||'Unknown source');
+const source=value=>({manual:'Manual entry',fit:'FIT file',strava:'Strava',wahoo:'Wahoo',google_health:'Google Health'})[value]||String(value||'Unknown source');
 
 export function workoutNameButton(workout){
   const attribute=workout.sport==='cycling'?'data-ride':'data-workout';

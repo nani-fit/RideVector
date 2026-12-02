@@ -1,5 +1,20 @@
 [
   {
+    "id": "google-health-invite-pilot",
+    "date": "2026-12-02",
+    "title": "Google Health workout imports for invited riders",
+    "summary": "Invited riders can import recent workouts from Google Health into their private RideVector history.",
+    "area": "Connections",
+    "visual": "journal",
+    "changes": [
+      {
+        "type": "new",
+        "title": "Import Google Health workouts by invitation",
+        "text": "Invited riders can connect a Google Health account in Connections and import workout summaries from the last 90 days, up to 25 at a time. Available workout summaries can come from Fitbit, Pixel Watch, or other compatible sources. The read-only pilot excludes GPS routes, sensor recordings, and calendar exports. Disconnecting removes the Google Health copies from RideVector."
+      }
+    ]
+  },
+  {
     "id": "google-calendar-sync",
     "date": "2026-11-29",
     "title": "Your training plans in Google Calendar.",

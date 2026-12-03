@@ -11,6 +11,11 @@
         "type": "improved",
         "title": "See active days and cycling time at a glance",
         "text": "Two rings show days with an imported workout and cycling’s share of imported workout time. The card also shows workout count, total time, recorded distance, and up to five recent workouts with average heart rate when Google provides it. Import recent workouts again to update previously saved summaries. The card is available to invited riders who connected Google Health. Import workouts from Connections."
+      },
+      {
+        "type": "improved",
+        "title": "Shared iPhone companion project",
+        "text": "The RideVector iPhone companion source is now maintained in a shared Xcode project with an ActivityVector target. The RideVector companion still imports cycling workouts through the signed-in RideVector website."
       }
     ]
   },

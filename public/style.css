@@ -143,3 +143,17 @@
 #connections-view > .upload-info > [role="status"]:empty { display: none; }
 #whoop-panel h3 { margin-top: 1rem; }
 #whoop-data ul { padding-inline-start: 1.3rem; line-height: 1.6; }
+
+.whoop-overview .card-head { flex-wrap: wrap; }
+.whoop-overview > [role="status"] { margin: 0 25px 16px; }
+.whoop-overview > [role="status"]:empty { display: none; }
+#whoop-overview-data { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding: 0 25px 25px; }
+#whoop-overview-data section { min-width: 0; border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+#whoop-overview-data section:last-child { grid-column: 1 / -1; }
+#whoop-overview-data h3 { margin: 0 0 6px; }
+#whoop-overview-data p, #whoop-overview-data li { color: var(--muted); line-height: 1.5; }
+#whoop-overview-data ul { margin-block: 0; padding-inline-start: 1.3rem; }
+@media(max-width:700px) {
+  .whoop-overview > [role="status"] { margin-inline: 16px; }
+  #whoop-overview-data { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 0 16px 20px; }
+}

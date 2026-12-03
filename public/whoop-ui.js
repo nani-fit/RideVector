@@ -9,8 +9,14 @@ export function createWhoopUI({getClient,getUser,needUser,busy}){
  const panel=document.getElementById('whoop-panel');
  panel.innerHTML='<div class="card-head"><div><h2>WHOOP</h2><p>View recent WHOOP workouts, recovery, and sleep.</p></div><span class="pill" id="whoop-status">Coming Soon</span></div><p>Load the last seven days on demand. This view reads WHOOP data live. WHOOP currently limits this connection to 10 members.</p><div class="connection-actions"><button class="secondary" id="whoop-connect" hidden>Connect WHOOP</button><button class="primary" id="whoop-refresh" hidden>Load WHOOP data</button><button class="secondary" id="whoop-disconnect" hidden>Disconnect WHOOP</button></div><p role="status" id="whoop-message"></p><div id="whoop-data" hidden></div>';
  const $=id=>panel.querySelector('#whoop-'+id);
- let generation=0;
+ const overview=document.getElementById('dashboard-whoop');
+ const overviewData=document.getElementById('whoop-overview-data');
+ const overviewStatus=document.getElementById('whoop-overview-status');
+ const overviewRefresh=document.getElementById('whoop-overview-refresh');
+ let generation=0,statusPending=null,snapshotPending=null,overviewLoaded=false;
+ const isCurrent=(owner,revision)=>generation===revision&&getUser()?.id===owner;
  function state(configured,connected){
+  overview.hidden=!connected;
   $('connect').hidden=!configured||connected;
   $('refresh').hidden=!connected;
   $('disconnect').hidden=!connected;
@@ -18,6 +24,12 @@ export function createWhoopUI({getClient,getUser,needUser,busy}){
  }
  function reset(){
   generation++;
+  statusPending=null;
+  snapshotPending=null;
+  overviewLoaded=false;
+  overviewStatus.textContent='';
+  overviewData.replaceChildren();
+  overviewData.hidden=true;
   state(false,false);
   $('message').textContent='';
   $('data').replaceChildren();
@@ -25,25 +37,54 @@ export function createWhoopUI({getClient,getUser,needUser,busy}){
  }
  async function request(action,method,owner){
   const session=await getClient().auth.getSession();
-  if(getUser()?.id!==owner||!session.data.session?.access_token)throw Error('Sign in again to manage WHOOP.');
+  if(getUser()?.id!==owner||session.data.session?.user?.id!==owner||!session.data.session?.access_token)throw Error('Sign in again to manage WHOOP.');
   const response=await fetch('/api/whoop/'+action,{method,cache:'no-store',headers:{Authorization:'Bearer '+session.data.session.access_token}});
   const data=await response.json();
   if(!response.ok)throw Error(data.error||'WHOOP is unavailable. Try again later.');
   return data;
  }
- async function load(){
-  const owner=getUser()?.id,revision=++generation;
+ function connectionStatus(owner){
+  if(!statusPending){
+   const pending=request('status','GET',owner).finally(()=>{if(statusPending===pending)statusPending=null;});
+   statusPending=pending;
+  }
+  return statusPending;
+ }
+ function readSnapshot(owner){
+  if(!snapshotPending){
+   const pending=request('snapshot','POST',owner).finally(()=>{if(snapshotPending===pending)snapshotPending=null;});
+   snapshotPending=pending;
+  }
+  return snapshotPending;
+ }
+ async function refreshOverview(owner){
+  const revision=generation;
+  overviewStatus.textContent='Loading WHOOP data…';
+  try{
+   const data=await readSnapshot(owner);
+   if(!isCurrent(owner,revision))return;
+   render(overviewData,data);
+   overviewLoaded=true;
+   overviewStatus.textContent='WHOOP data updated.';
+  }catch(error){
+   if(isCurrent(owner,revision))overviewStatus.textContent=error.message;
+  }
+ }
+ async function load({overview:showOverview=false}={}){
+  const owner=getUser()?.id,revision=generation;
   if(!owner){reset();return;}
   try{
-   const {configured,connected}=await request('status','GET',owner);
-   if(revision!==generation||getUser()?.id!==owner)return;
+   const {configured,connected}=await connectionStatus(owner);
+   if(!isCurrent(owner,revision))return;
+   if(!connected)reset();
    state(configured,connected);
-   if(!connected){$('data').replaceChildren();$('data').hidden=true;}
    $('message').textContent=configured?'':'WHOOP developer setup is pending for this app.';
-  }catch(error){if(revision===generation&&getUser()?.id===owner)$('message').textContent=error.message;}
+   if(showOverview&&connected&&!overviewLoaded)await refreshOverview(owner);
+  }catch(error){
+   if(isCurrent(owner,revision)){reset();$('message').textContent=error.message;}
+  }
  }
- function render(data){
-  const content=$('data');
+ function render(content,data){
   content.replaceChildren();
   const add=(parent,tag,text)=>{
    const node=document.createElement(tag);
@@ -53,23 +94,26 @@ export function createWhoopUI({getClient,getUser,needUser,busy}){
   };
   const unavailable=new Set(data.unavailable);
   const {recovery,sleep,activities}=data;
-  add(content,'h3','Recovery');
-  add(content,'p',unavailable.has('recovery')?'Unavailable right now.':recovery?
+  const recoverySection=add(content,'section','');
+  add(recoverySection,'h3','Recovery');
+  add(recoverySection,'p',unavailable.has('recovery')?'Unavailable right now.':recovery?
    number(recovery.score,'%')+' recovery · '+number(recovery.hrv,' ms')+' HRV · '+number(recovery.restingHr,' bpm')+' resting HR'+(recovery.updated?' · Updated '+date(recovery.updated):''):'No recovery recorded in the last seven days.');
-  add(content,'h3','Sleep');
-  add(content,'p',unavailable.has('sleep')?'Unavailable right now.':sleep?
+  const sleepSection=add(content,'section','');
+  add(sleepSection,'h3','Sleep');
+  add(sleepSection,'p',unavailable.has('sleep')?'Unavailable right now.':sleep?
    (sleep.duration==null?'Duration pending':elapsed(sleep.duration))+' asleep · '+number(sleep.score,'%')+' performance · Ended '+date(sleep.end):'No main sleep recorded in the last seven days.');
-  add(content,'h3','Recent WHOOP workouts');
-  if(unavailable.has('workouts'))add(content,'p','Unavailable right now.');
-  else if(!activities.length)add(content,'p','No workouts recorded in the last seven days.');
+  const workoutSection=add(content,'section','');
+  add(workoutSection,'h3','Recent WHOOP workouts');
+  if(unavailable.has('workouts'))add(workoutSection,'p','Unavailable right now.');
+  else if(!activities.length)add(workoutSection,'p','No workouts recorded in the last seven days.');
   else{
-   const list=add(content,'ul','');
+   const list=add(workoutSection,'ul','');
    for(const activity of activities){
     const metrics=[date(activity.start),elapsed(Date.parse(activity.end)-Date.parse(activity.start)),
      activity.strain==null?'':number(activity.strain,' strain'),activity.averageHr==null?'':number(activity.averageHr,' bpm average HR')].filter(Boolean);
     add(list,'li',activity.sport.replaceAll('_',' ')+' · '+metrics.join(' · '));
    }
-   if(activities.length===25)add(content,'p','Showing up to 25 recent workouts.');
+   if(activities.length===25)add(workoutSection,'p','Showing up to 25 recent workouts.');
   }
   content.hidden=false;
  }
@@ -77,18 +121,19 @@ export function createWhoopUI({getClient,getUser,needUser,busy}){
   button.onclick=async()=>{
    if(!needUser())return;
    if(action==='disconnect'&&!window.confirm('Disconnect this app from WHOOP?'))return;
-   const owner=getUser().id;
+   const owner=getUser().id,revision=generation;
    await busy(button,async()=>{
     try{
-     const data=await request(action,'POST',owner);
-     if(getUser()?.id===owner)perform(data);
-    }catch(error){if(getUser()?.id===owner)$('message').textContent=error.message;}
+     const data=action==='snapshot'?await readSnapshot(owner):await request(action,'POST',owner);
+     if(isCurrent(owner,revision))perform(data);
+    }catch(error){if(isCurrent(owner,revision))$('message').textContent=error.message;}
    });
   };
  }
  on('start',$('connect'),data=>location.assign(data.url));
- on('snapshot',$('refresh'),data=>{render(data);$('message').textContent='WHOOP data loaded.';});
+ on('snapshot',$('refresh'),data=>{render($('data'),data);$('message').textContent='WHOOP data loaded.';});
  on('disconnect',$('disconnect'),()=>{reset();state(true,false);$('message').textContent='WHOOP disconnected.';});
+ overviewRefresh.onclick=()=>{const owner=getUser()?.id;if(owner&&!overview.hidden)return busy(overviewRefresh,()=>refreshOverview(owner));};
  return {load,reset};
 }
 

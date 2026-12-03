@@ -16,6 +16,11 @@
         "type": "fixed",
         "title": "Even spacing in Connections",
         "text": "Connection cards have consistent gaps, and Google Health and WHOOP headings align with the rest of their cards on desktop and mobile."
+      },
+      {
+        "type": "improved",
+        "title": "See WHOOP data on Overview",
+        "text": "Riders with a connected WHOOP account see workouts, recovery, and sleep on Overview. The card loads when you open Overview and has a refresh button. It stays hidden for disconnected accounts."
       }
     ]
   },

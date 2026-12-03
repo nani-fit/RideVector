@@ -11,6 +11,11 @@
         "type": "new",
         "title": "Load recent WHOOP data when you want it",
         "text": "Connect WHOOP and choose Load WHOOP data to view up to 25 recent workouts, the latest recovery, and the latest main sleep. The WHOOP Sandbox tier supports up to 10 connected members. Data stays in the open view and does not enter saved activity history or calendar exports."
+      },
+      {
+        "type": "fixed",
+        "title": "Even spacing in Connections",
+        "text": "Connection cards have consistent gaps, and Google Health and WHOOP headings align with the rest of their cards on desktop and mobile."
       }
     ]
   },

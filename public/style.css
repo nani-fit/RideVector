@@ -153,32 +153,32 @@
 #whoop-overview-data h3 { margin: 0 0 6px; }
 #whoop-overview-data p, #whoop-overview-data li { color: var(--muted); line-height: 1.5; }
 #whoop-overview-data section:not(:last-child) { text-align: center; }
-.whoop-ring {
-  --whoop-accent: var(--line);
-  --whoop-ring-width: 8px;
+.metric-ring {
+  --metric-accent: var(--line);
+  --metric-ring-width: 8px;
   position: relative;
   display: grid;
   place-items: center;
   width: 128px;
   aspect-ratio: 1;
   margin: 12px auto;
-  padding: var(--whoop-ring-width);
+  padding: var(--metric-ring-width);
   border-radius: 50%;
 }
-.whoop-ring::before {
+.metric-ring::before {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  mask-image: radial-gradient(farthest-side, transparent calc(100% - var(--whoop-ring-width) - 1px), #000 calc(100% - var(--whoop-ring-width)));
-  background: conic-gradient(var(--whoop-accent) var(--whoop-progress, 0%), var(--line) 0);
+  mask-image: radial-gradient(farthest-side, transparent calc(100% - var(--metric-ring-width) - 1px), #000 calc(100% - var(--metric-ring-width)));
+  background: conic-gradient(var(--metric-accent) var(--metric-progress, 0%), var(--line) 0);
 }
-.whoop-ring--green { --whoop-accent: #42a76f; }
-.whoop-ring--yellow { --whoop-accent: #c99723; }
-.whoop-ring--red { --whoop-accent: #db5968; }
-.whoop-ring--sleep { --whoop-accent: #8781d0; }
-.whoop-ring--strain { --whoop-accent: #4e96c8; }
-.whoop-ring-face {
+.metric-ring--green { --metric-accent: #42a76f; }
+.metric-ring--yellow { --metric-accent: #c99723; }
+.metric-ring--red { --metric-accent: #db5968; }
+.metric-ring--sleep { --metric-accent: #8781d0; }
+.metric-ring--strain { --metric-accent: #4e96c8; }
+.metric-ring-face {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -190,20 +190,39 @@
   color: var(--ink);
   text-align: center;
 }
-.whoop-ring-face strong { font: 800 26px/1 Manrope, system-ui, sans-serif; font-variant-numeric: tabular-nums; }
-.whoop-ring-face span { max-width: 95%; color: var(--muted); font-size: 10px; line-height: 1.2; }
+.metric-ring-face strong { font: 800 26px/1 Manrope, system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.metric-ring-face span { max-width: 95%; color: var(--muted); font-size: 10px; line-height: 1.2; }
 .whoop-workouts { margin: 0; padding: 0; list-style: none; }
 .whoop-workouts li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; }
 .whoop-workouts li + li { border-top: 1px solid var(--line); }
 .whoop-workouts li > div:first-child { min-width: 0; overflow-wrap: anywhere; }
 .whoop-workouts li > div > strong { color: var(--ink); }
-.whoop-workouts .whoop-ring { --whoop-ring-width: 4px; flex: none; width: 66px; margin: 0; }
-.whoop-workouts .whoop-ring-face strong { font-size: 16px; }
-.whoop-workouts .whoop-ring-face span { font-size: 9px; }
+.whoop-workouts .metric-ring { --metric-ring-width: 4px; flex: none; width: 66px; margin: 0; }
+.whoop-workouts .metric-ring-face strong { font-size: 16px; }
+.whoop-workouts .metric-ring-face span { font-size: 9px; }
 @media(forced-colors:active) {
-  .whoop-ring { border: 2px solid CanvasText; }
+  .metric-ring { border: 2px solid CanvasText; }
 }
 @media(max-width:700px) {
   .whoop-overview > [role="status"] { margin-inline: 16px; }
   #whoop-overview-data { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 0 16px 20px; }
+}
+
+.google-health-overview .card-head { flex-wrap: wrap; }
+.google-health-overview-body { padding: 0 25px 25px; }
+.google-health-overview-body:empty { display: none; }
+.google-health-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.google-health-metrics > div, .google-health-recent { border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+.google-health-metrics > div { text-align: center; }
+.google-health-metrics .metric-ring { max-width: 100%; margin-block: 0 10px; }
+.google-health-overview-body p { color: var(--muted); line-height: 1.5; }
+.google-health-recent { margin-block-start: 16px; }
+.google-health-recent ul { margin: 4px 0 0; padding: 0; list-style: none; }
+.google-health-recent li { padding: 8px 0; overflow-wrap: anywhere; }
+.google-health-recent li + li { border-top: 1px solid var(--line); }
+@media(max-width:700px) {
+  .google-health-overview-body { padding: 0 16px 20px; }
+  .google-health-metrics { gap: 10px; }
+  .google-health-metrics > div { padding: 10px; }
+  .google-health-metrics .metric-ring { width: min(100%, 106px); }
 }

@@ -17,7 +17,7 @@ export function createWorkspace({getClient,getUser,getView,showView,needUser,can
     const items=nodes.map((node,index)=>{const key=id+'-'+(node.id||(names[index]||'section-'+index).toLowerCase().replace(/[^a-z0-9]+/g,'-'));node.dataset.layoutKey=key;node.dataset.layoutGroup=id;node.classList.add('layout-section');return {key,node,name:names[index]||'Section'};});
     const value={id,root,items,view};groups.push(value);defaults[id]=items.map(item=>item.key);return value;
   }
-  group('overview',overview,[...overview.children].filter(node=>!node.classList.contains('range-toolbar')),['Your riding numbers','Race coach','Weekly training recap','WHOOP','Distance chart','Weekly goal','Fitness and fatigue','Your races','Personal records','Training shortcut','Recent rides','Connections and privacy'],'overview');
+  group('overview',overview,[...overview.children].filter(node=>!node.classList.contains('range-toolbar')),['Your riding numbers','Race coach','Weekly training recap','WHOOP','Google Health','Distance chart','Weekly goal','Fitness and fatigue','Your races','Personal records','Training shortcut','Recent rides','Connections and privacy'],'overview');
   group('stats',stats,[...stats.children],['Distance','Climbing','Riding time','Ride count'],'overview');
   const footer=overview.querySelector('.bottom-grid');group('footer',footer,[...footer.children],['Bring your rides','Your privacy'],'overview');
   for(const [view,names] of [['training',['All your training','Power and heart-rate zones','Training calendar','Weekly training recap','Personal records']],['connections',['Wahoo connection','Strava connection','File imports','Google Health','WHOOP','Calendar connections']]]){

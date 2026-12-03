@@ -63,13 +63,13 @@ test('Overview requests WHOOP data only for connected riders and keeps it in tha
  assert.equal(data.hidden,false);
  const recovery=data.children[0].children[1];
  assert.equal(recovery.attributes.get('aria-valuetext'),'77%');
- assert.equal(recovery.style.properties.get('--whoop-progress'),'77%');
+ assert.equal(recovery.style.properties.get('--metric-progress'),'77%');
  const sleep=data.children[1].children[1];
  assert.equal(sleep.attributes.has('role'),false);
  assert.equal(sleep.children[0].children[1].textContent,'Sleep performance pending');
  const strain=data.children[2].children[1].children[0].children[1];
  assert.equal(strain.attributes.get('aria-valuetext'),'10.5 out of 21');
- assert.equal(strain.style.properties.get('--whoop-progress'),'50%');
+ assert.equal(strain.style.properties.get('--metric-progress'),'50%');
  await f.ui.load({overview:true});
  assert.equal(f.calls.filter(path=>path.endsWith('/snapshot')).length,1);
 

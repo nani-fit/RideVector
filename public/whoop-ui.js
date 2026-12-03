@@ -1,3 +1,5 @@
+import {metricRing} from './metric-ring.js';
+
 const date=value=>value?new Date(value).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'}):'';
 const number=(value,unit)=>value==null?'Pending':Math.round(value*10)/10+unit;
 const elapsed=milliseconds=>{
@@ -92,27 +94,6 @@ export function createWhoopUI({getClient,getUser,needUser,busy}){
    parent.append(node);
    return node;
   };
-  const ring=(parent,{label,value,max=100,unit='%',color})=>{
-   const chart=add(parent,'div','');
-   chart.className='whoop-ring'+(color?' whoop-ring--'+color:'');
-   const scored=Number.isFinite(value);
-   const display=scored?number(value,unit):'—';
-   if(scored){
-    const position=Math.min(max,Math.max(0,value));
-    chart.style.setProperty('--whoop-progress',position/max*100+'%');
-    chart.setAttribute('role','meter');
-    chart.setAttribute('aria-label',label);
-    chart.setAttribute('aria-valuemin','0');
-    chart.setAttribute('aria-valuemax',String(max));
-    chart.setAttribute('aria-valuenow',String(position));
-    chart.setAttribute('aria-valuetext',unit?display:display+' out of '+max);
-   }
-   const face=add(chart,'div','');
-   face.className='whoop-ring-face';
-   if(scored)face.setAttribute('aria-hidden','true');
-   add(face,'strong',display);
-   add(face,'span',scored?label:label+' pending');
-  };
   const unavailable=new Set(data.unavailable);
   const {recovery,sleep,activities}=data;
   const recoverySection=add(content,'section','');
@@ -124,7 +105,7 @@ export function createWhoopUI({getClient,getUser,needUser,busy}){
    const updated=recovery.updated?'Updated '+date(recovery.updated):'';
    if(showRings){
     const color=recovery.score==null?null:recovery.score>=67?'green':recovery.score>=34?'yellow':'red';
-    ring(recoverySection,{label:'Recovery score',value:recovery.score,color});
+    recoverySection.append(metricRing({label:'Recovery score',value:recovery.score,color}));
     add(recoverySection,'p',details);
     if(updated)add(recoverySection,'p',updated);
    }else add(recoverySection,'p',number(recovery.score,'%')+' recovery · '+details+(updated?' · '+updated:''));
@@ -137,7 +118,7 @@ export function createWhoopUI({getClient,getUser,needUser,busy}){
    const duration=sleep.duration==null?'Duration pending':elapsed(sleep.duration)+' asleep';
    const ended='Ended '+date(sleep.end);
    if(showRings){
-    ring(sleepSection,{label:'Sleep performance',value:sleep.score,color:'sleep'});
+    sleepSection.append(metricRing({label:'Sleep performance',value:sleep.score,color:'sleep'}));
     add(sleepSection,'p',duration);
     add(sleepSection,'p',ended);
    }else add(sleepSection,'p',duration+' · '+number(sleep.score,'%')+' performance · '+ended);
@@ -159,7 +140,7 @@ export function createWhoopUI({getClient,getUser,needUser,busy}){
      const details=add(row,'div','');
      add(details,'strong',sport);
      add(details,'p',metrics.join(' · '));
-     ring(row,{label:'Strain',value:activity.strain,max:21,unit:'',color:'strain'});
+     row.append(metricRing({label:'Strain',value:activity.strain,max:21,unit:'',color:'strain'}));
     }else add(list,'li',sport+' · '+metrics.join(' · '));
    }
    if(activities.length===25)add(workoutSection,'p','Showing up to 25 recent workouts.');

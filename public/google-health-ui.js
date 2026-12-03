@@ -1,3 +1,5 @@
+import {renderGoogleHealthOverview} from './google-health-overview.js';
+
 export const googleHealthResultMessage=result=>({
  connected:'Google Health connected. Choose Import recent workouts in Connections.',
  denied:'Google Health permission was declined. Confirm this Google account is on the pilot test-user list.',
@@ -7,13 +9,26 @@ export const googleHealthResultMessage=result=>({
  different:'Choose the same Google Health account, or disconnect and remove its imports before switching.',
 })[result]||'Google Health could not connect. Start again from Connections.';
 
-export function createGoogleHealthUI({getClient,getUser,loadRides,busy}){
+export function createGoogleHealthUI({getClient,getUser,loadRides,busy,getHistory,openConnections}){
  const panel=document.getElementById('google-health-panel');
  const find=name=>panel.querySelector('[data-google-health="'+name+'"]');
  const message=find('message');
- let revision=0;
+ const overview=document.getElementById('dashboard-google-health');
+ const overviewData=document.getElementById('google-health-overview-data');
+ document.getElementById('google-health-overview-manage').onclick=openConnections;
+ let revision=0,overviewOwner=null;
+
+ function refreshOverview(){
+  overview.hidden=!overviewOwner||overviewOwner!==getUser()?.id;
+  if(overview.hidden){overviewData.replaceChildren();return;}
+  const history=getHistory();
+  if(history)renderGoogleHealthOverview(overviewData,history);
+  else overviewData.textContent='Loading imported workouts…';
+ }
 
  function render({configured,invited,connected,hasMore,lastSynced}){
+  overviewOwner=configured&&invited&&connected?getUser()?.id:null;
+  refreshOverview();
   panel.hidden=!configured;
   find('status').textContent=!invited&&connected?'Pilot access ended':connected?'Connected':'Invite-only pilot';
   find('start').hidden=!invited;
@@ -63,10 +78,13 @@ export function createGoogleHealthUI({getClient,getUser,loadRides,busy}){
     const result=await request(action,'POST',owner);
     if(getUser()?.id!==owner)return;
     if(action==='start'){location.assign(result.url);return;}
+    if(action==='disconnect'){
+     revision++;
+     render({configured:result.invited,invited:result.invited});
+    }
     await loadRides();
     if(getUser()?.id!==owner)return;
     if(action==='disconnect'){
-     render({configured:result.invited,invited:result.invited});
      message.textContent='Google Health disconnected and its imports removed.';
      return;
     }
@@ -78,5 +96,5 @@ export function createGoogleHealthUI({getClient,getUser,loadRides,busy}){
    }
   });
  }
- return {load,reset};
+ return {load,reset,refreshOverview};
 }

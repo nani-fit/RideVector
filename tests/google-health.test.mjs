@@ -16,19 +16,21 @@ function exercise(type,id,summary={}){
 }
 
 test('normalizes documented exercise types and keeps missing metrics distinct',()=>{
- const ride=googleHealthRecording(exercise('OUTDOOR_BIKE','ride',{distanceMillimeters:22_500_000,elevationGainMillimeters:150_000}),owner);
+ const ride=googleHealthRecording(exercise('OUTDOOR_BIKE','ride',{distanceMillimeters:22_500_000,elevationGainMillimeters:150_000,averageHeartRateBeatsPerMinute:"148"}),owner);
  assert.equal(ride.table,'rides');
  assert.equal(ride.record.distance_m,22500);
  assert.equal(ride.record.elevation_m,150);
  assert.equal(ride.record.duration_s,2700);
+ assert.equal(ride.record.average_hr,148);
  assert.equal(googleHealthRecording(exercise('OUTDOOR_BIKE','missing'),owner),null);
  const spin=googleHealthRecording(exercise('SPINNING','spin'),owner);
  assert.equal(spin.record.indoor,true);
  assert.equal(spin.record.distance_m,null);
- const swim=googleHealthRecording(exercise('SWIMMING_POOL','swim'),owner);
+ const swim=googleHealthRecording(exercise('SWIMMING_POOL','swim',{averageHeartRateBeatsPerMinute:'invalid'}),owner);
  assert.equal(swim.table,'training_workouts');
  assert.equal(swim.record.sport,'swimming');
  assert.equal(swim.record.distance_m,null);
+ assert.equal(swim.record.average_hr,null);
  const bogus=exercise('RUNNING','bogus');
  bogus.exercise.activeDuration='4000s';
  assert.equal(googleHealthRecording(bogus,owner),null);
@@ -87,7 +89,9 @@ function fixture(){
   assert.equal(parsed.pathname,'/v4/users/me/dataTypes/exercise/dataPoints');
   assert.equal(options.headers.Authorization,'Bearer fake-access');
   assert.match(parsed.searchParams.get('filter'),/exercise\.interval\.civil_start_time/);
-  const point=parsed.searchParams.has('pageToken')?exercise('RUNNING','run'):exercise('SPINNING','spin');
+  assert.match(parsed.searchParams.get('fields'),/averageHeartRateBeatsPerMinute/);
+  const summary={averageHeartRateBeatsPerMinute:'127'};
+  const point=parsed.searchParams.has('pageToken')?exercise('RUNNING','run',summary):exercise('SPINNING','spin',summary);
   return Response.json({dataPoints:[point],nextPageToken:parsed.searchParams.has('pageToken')?'':'next'});
  };
  const handler=createGoogleHealthHandler({save,request,account:async()=>owner,config:()=>config});
@@ -121,7 +125,7 @@ test('requires a valid single-use browser state, imports and pages safely, and d
  assert.equal((await invoke(handler,'older')).body.hasMore,false);
  await invoke(handler,'import');
  assert.equal(writes.size,2);
- assert.ok([...writes.values()].every(record=>record.user_id===owner&&record.source==='google_health'));
+ assert.ok([...writes.values()].every(record=>record.user_id===owner&&record.source==='google_health'&&record.average_hr===127));
  removeInvite();
  const removed=await invoke(handler,'status');
  assert.equal(removed.body.connected,true);

@@ -63,7 +63,7 @@ export function createWhoopUI({getClient,getUser,needUser,busy}){
   try{
    const data=await readSnapshot(owner);
    if(!isCurrent(owner,revision))return;
-   render(overviewData,data);
+   render(overviewData,data,{showRings:true});
    overviewLoaded=true;
    overviewStatus.textContent='WHOOP data updated.';
   }catch(error){
@@ -84,7 +84,7 @@ export function createWhoopUI({getClient,getUser,needUser,busy}){
    if(isCurrent(owner,revision)){reset();$('message').textContent=error.message;}
   }
  }
- function render(content,data){
+ function render(content,data,{showRings=false}={}){
   content.replaceChildren();
   const add=(parent,tag,text)=>{
    const node=document.createElement(tag);
@@ -92,26 +92,75 @@ export function createWhoopUI({getClient,getUser,needUser,busy}){
    parent.append(node);
    return node;
   };
+  const ring=(parent,{label,value,max=100,unit='%',color})=>{
+   const chart=add(parent,'div','');
+   chart.className='whoop-ring'+(color?' whoop-ring--'+color:'');
+   const scored=Number.isFinite(value);
+   const display=scored?number(value,unit):'—';
+   if(scored){
+    const position=Math.min(max,Math.max(0,value));
+    chart.style.setProperty('--whoop-progress',position/max*100+'%');
+    chart.setAttribute('role','meter');
+    chart.setAttribute('aria-label',label);
+    chart.setAttribute('aria-valuemin','0');
+    chart.setAttribute('aria-valuemax',String(max));
+    chart.setAttribute('aria-valuenow',String(position));
+    chart.setAttribute('aria-valuetext',unit?display:display+' out of '+max);
+   }
+   const face=add(chart,'div','');
+   face.className='whoop-ring-face';
+   if(scored)face.setAttribute('aria-hidden','true');
+   add(face,'strong',display);
+   add(face,'span',scored?label:label+' pending');
+  };
   const unavailable=new Set(data.unavailable);
   const {recovery,sleep,activities}=data;
   const recoverySection=add(content,'section','');
   add(recoverySection,'h3','Recovery');
-  add(recoverySection,'p',unavailable.has('recovery')?'Unavailable right now.':recovery?
-   number(recovery.score,'%')+' recovery · '+number(recovery.hrv,' ms')+' HRV · '+number(recovery.restingHr,' bpm')+' resting HR'+(recovery.updated?' · Updated '+date(recovery.updated):''):'No recovery recorded in the last seven days.');
+  if(unavailable.has('recovery'))add(recoverySection,'p','Unavailable right now.');
+  else if(!recovery)add(recoverySection,'p','No recovery recorded in the last seven days.');
+  else{
+   const details=number(recovery.hrv,' ms')+' HRV · '+number(recovery.restingHr,' bpm')+' resting HR';
+   const updated=recovery.updated?'Updated '+date(recovery.updated):'';
+   if(showRings){
+    const color=recovery.score==null?null:recovery.score>=67?'green':recovery.score>=34?'yellow':'red';
+    ring(recoverySection,{label:'Recovery score',value:recovery.score,color});
+    add(recoverySection,'p',details);
+    if(updated)add(recoverySection,'p',updated);
+   }else add(recoverySection,'p',number(recovery.score,'%')+' recovery · '+details+(updated?' · '+updated:''));
+  }
   const sleepSection=add(content,'section','');
   add(sleepSection,'h3','Sleep');
-  add(sleepSection,'p',unavailable.has('sleep')?'Unavailable right now.':sleep?
-   (sleep.duration==null?'Duration pending':elapsed(sleep.duration))+' asleep · '+number(sleep.score,'%')+' performance · Ended '+date(sleep.end):'No main sleep recorded in the last seven days.');
+  if(unavailable.has('sleep'))add(sleepSection,'p','Unavailable right now.');
+  else if(!sleep)add(sleepSection,'p','No main sleep recorded in the last seven days.');
+  else{
+   const duration=sleep.duration==null?'Duration pending':elapsed(sleep.duration)+' asleep';
+   const ended='Ended '+date(sleep.end);
+   if(showRings){
+    ring(sleepSection,{label:'Sleep performance',value:sleep.score,color:'sleep'});
+    add(sleepSection,'p',duration);
+    add(sleepSection,'p',ended);
+   }else add(sleepSection,'p',duration+' · '+number(sleep.score,'%')+' performance · '+ended);
+  }
   const workoutSection=add(content,'section','');
   add(workoutSection,'h3','Recent WHOOP workouts');
   if(unavailable.has('workouts'))add(workoutSection,'p','Unavailable right now.');
   else if(!activities.length)add(workoutSection,'p','No workouts recorded in the last seven days.');
   else{
    const list=add(workoutSection,'ul','');
+   if(showRings){list.className='whoop-workouts';list.setAttribute('role','list');}
    for(const activity of activities){
+    const sport=activity.sport.replaceAll('_',' ');
     const metrics=[date(activity.start),elapsed(Date.parse(activity.end)-Date.parse(activity.start)),
-     activity.strain==null?'':number(activity.strain,' strain'),activity.averageHr==null?'':number(activity.averageHr,' bpm average HR')].filter(Boolean);
-    add(list,'li',activity.sport.replaceAll('_',' ')+' · '+metrics.join(' · '));
+     showRings||activity.strain==null?'':number(activity.strain,' strain'),
+     activity.averageHr==null?'':number(activity.averageHr,' bpm average HR')].filter(Boolean);
+    if(showRings){
+     const row=add(list,'li','');
+     const details=add(row,'div','');
+     add(details,'strong',sport);
+     add(details,'p',metrics.join(' · '));
+     ring(row,{label:'Strain',value:activity.strain,max:21,unit:'',color:'strain'});
+    }else add(list,'li',sport+' · '+metrics.join(' · '));
    }
    if(activities.length===25)add(workoutSection,'p','Showing up to 25 recent workouts.');
   }

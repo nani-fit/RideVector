@@ -152,7 +152,57 @@
 #whoop-overview-data section:last-child { grid-column: 1 / -1; }
 #whoop-overview-data h3 { margin: 0 0 6px; }
 #whoop-overview-data p, #whoop-overview-data li { color: var(--muted); line-height: 1.5; }
-#whoop-overview-data ul { margin-block: 0; padding-inline-start: 1.3rem; }
+#whoop-overview-data section:not(:last-child) { text-align: center; }
+.whoop-ring {
+  --whoop-accent: var(--line);
+  --whoop-ring-width: 8px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 128px;
+  aspect-ratio: 1;
+  margin: 12px auto;
+  padding: var(--whoop-ring-width);
+  border-radius: 50%;
+}
+.whoop-ring::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  mask-image: radial-gradient(farthest-side, transparent calc(100% - var(--whoop-ring-width) - 1px), #000 calc(100% - var(--whoop-ring-width)));
+  background: conic-gradient(var(--whoop-accent) var(--whoop-progress, 0%), var(--line) 0);
+}
+.whoop-ring--green { --whoop-accent: #42a76f; }
+.whoop-ring--yellow { --whoop-accent: #c99723; }
+.whoop-ring--red { --whoop-accent: #db5968; }
+.whoop-ring--sleep { --whoop-accent: #8781d0; }
+.whoop-ring--strain { --whoop-accent: #4e96c8; }
+.whoop-ring-face {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  color: var(--ink);
+  text-align: center;
+}
+.whoop-ring-face strong { font: 800 26px/1 Manrope, system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.whoop-ring-face span { max-width: 95%; color: var(--muted); font-size: 10px; line-height: 1.2; }
+.whoop-workouts { margin: 0; padding: 0; list-style: none; }
+.whoop-workouts li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; }
+.whoop-workouts li + li { border-top: 1px solid var(--line); }
+.whoop-workouts li > div:first-child { min-width: 0; overflow-wrap: anywhere; }
+.whoop-workouts li > div > strong { color: var(--ink); }
+.whoop-workouts .whoop-ring { --whoop-ring-width: 4px; flex: none; width: 66px; margin: 0; }
+.whoop-workouts .whoop-ring-face strong { font-size: 16px; }
+.whoop-workouts .whoop-ring-face span { font-size: 9px; }
+@media(forced-colors:active) {
+  .whoop-ring { border: 2px solid CanvasText; }
+}
 @media(max-width:700px) {
   .whoop-overview > [role="status"] { margin-inline: 16px; }
   #whoop-overview-data { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 0 16px 20px; }

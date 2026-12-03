@@ -4,7 +4,9 @@ import {createWhoopUI} from '../public/whoop-ui.js';
 
 function fixture(t){
  const element=()=>({
-  hidden:true,textContent:'',children:[],
+  hidden:true,textContent:'',children:[],attributes:new Map(),
+  style:{properties:new Map(),setProperty(key,value){this.properties.set(key,value);}},
+  setAttribute(key,value){this.attributes.set(key,value);},
   append(...children){this.children.push(...children);},
   replaceChildren(...children){this.children=children;},
  });
@@ -29,7 +31,10 @@ function fixture(t){
  const ui=createWhoopUI({getUser:()=>user,getClient:()=>({auth:{getSession:async()=>({
   data:{session:user?{access_token:'fixture',user}:null},
  })}}),needUser:()=>Boolean(user),busy:(_button,run)=>run()});
- const complete=()=>finishSnapshot(Response.json({activities:[],sleep:null,recovery:{score:77},unavailable:[]}));
+ const complete=()=>finishSnapshot(Response.json({
+  activities:[{sport:'cycling',start:'2026-12-02T12:00:00Z',end:'2026-12-02T12:30:00Z',strain:10.5}],
+  sleep:{end:'2026-12-02T09:00:00Z',score:null},recovery:{score:77},unavailable:[],
+ }));
  const waitForSnapshot=async()=>{
   for(let i=0;i<20&&!finishSnapshot;i++)await Promise.resolve();
   assert.ok(finishSnapshot,'the overview requested its snapshot');
@@ -56,7 +61,15 @@ test('Overview requests WHOOP data only for connected riders and keeps it in tha
  await load;
  const data=f.get('whoop-overview-data');
  assert.equal(data.hidden,false);
- assert.match(data.children[0].children[1].textContent,/77% recovery/);
+ const recovery=data.children[0].children[1];
+ assert.equal(recovery.attributes.get('aria-valuetext'),'77%');
+ assert.equal(recovery.style.properties.get('--whoop-progress'),'77%');
+ const sleep=data.children[1].children[1];
+ assert.equal(sleep.attributes.has('role'),false);
+ assert.equal(sleep.children[0].children[1].textContent,'Sleep performance pending');
+ const strain=data.children[2].children[1].children[0].children[1];
+ assert.equal(strain.attributes.get('aria-valuetext'),'10.5 out of 21');
+ assert.equal(strain.style.properties.get('--whoop-progress'),'50%');
  await f.ui.load({overview:true});
  assert.equal(f.calls.filter(path=>path.endsWith('/snapshot')).length,1);
 

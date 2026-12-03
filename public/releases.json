@@ -20,7 +20,7 @@
       {
         "type": "improved",
         "title": "See WHOOP data on Overview",
-        "text": "Riders with a connected WHOOP account see workouts, recovery, and sleep on Overview. The card loads when you open Overview and has a refresh button. It stays hidden for disconnected accounts."
+        "text": "Riders with a connected WHOOP account see workouts, recovery, and sleep on Overview. The card loads when you open Overview and has a refresh button. Circular charts show recovery, sleep performance, and strain for each recent workout. It stays hidden for disconnected accounts."
       }
     ]
   },

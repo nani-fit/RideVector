@@ -9,17 +9,27 @@ export const googleHealthResultMessage=result=>({
  different:'Choose the same Google Health account, or disconnect and remove its imports before switching.',
 })[result]||'Google Health could not connect. Start again from Connections.';
 
+export function googleHealthImportMessage(result){
+ const reasons={missing_details:'missing workout type or recording ID',invalid_time:'missing or invalid workout times',invalid_duration:'invalid active duration',outside_window:'outside the 90-day import window',duplicate:'repeated entries in this batch'};
+ const details=Object.entries(result.skipReasons||{}).filter(([key,count])=>reasons[key]&&Number.isInteger(count)&&count>0).map(([key,count])=>count+' '+reasons[key]);
+ return `${result.imported} workouts saved or updated.`+
+  (result.skipped?` ${result.skipped} entries skipped${details.length?': '+details.join('; '):'; no detailed reason was returned'}.`:'')+
+  (result.withoutDistance?` ${result.withoutDistance} cycling workouts had no recorded distance; their time was kept.`:'');
+}
+
 export function createGoogleHealthUI({getClient,getUser,loadRides,busy,getHistory,openConnections}){
  const panel=document.getElementById('google-health-panel');
  const find=name=>panel.querySelector('[data-google-health="'+name+'"]');
  const message=find('message');
  const overview=document.getElementById('dashboard-google-health');
  const overviewData=document.getElementById('google-health-overview-data');
+ const overviewStatus=document.getElementById('google-health-overview-status');
  document.getElementById('google-health-overview-manage').onclick=openConnections;
- let revision=0,overviewOwner=null;
+ let revision=0,actionRevision=0,overviewOwner=null,overviewError='';
 
  function refreshOverview(){
   overview.hidden=!overviewOwner||overviewOwner!==getUser()?.id;
+  overviewStatus.hidden=overview.hidden||!overviewError;overviewStatus.textContent=overviewError;
   if(overview.hidden){overviewData.replaceChildren();return;}
   const history=getHistory();
   if(history)renderGoogleHealthOverview(overviewData,history);
@@ -27,7 +37,7 @@ export function createGoogleHealthUI({getClient,getUser,loadRides,busy,getHistor
  }
 
  function render({configured,invited,connected,hasMore,lastSynced}){
-  overviewOwner=configured&&invited&&connected?getUser()?.id:null;
+  overviewError='';overviewOwner=configured&&invited&&connected?getUser()?.id:null;
   refreshOverview();
   panel.hidden=!configured;
   find('status').textContent=!invited&&connected?'Pilot access ended':connected?'Connected':'Invite-only pilot';
@@ -40,7 +50,7 @@ export function createGoogleHealthUI({getClient,getUser,loadRides,busy,getHistor
  }
 
  function reset(){
-  revision++;
+  revision++;actionRevision++;
   render({});
  }
 
@@ -64,7 +74,10 @@ export function createGoogleHealthUI({getClient,getUser,loadRides,busy,getHistor
    const result=await request('status','GET',owner);
    if(current===revision&&getUser()?.id===owner)render(result);
   }catch{
-   if(current===revision&&getUser()?.id===owner)reset();
+   if(current===revision&&getUser()?.id===owner){
+    overviewError='Could not refresh Google Health connection status. Open Connections to retry.';
+    message.textContent=overviewError;refreshOverview();
+   }
   }
  }
 
@@ -74,25 +87,29 @@ export function createGoogleHealthUI({getClient,getUser,loadRides,busy,getHistor
    const owner=getUser()?.id;
    if(!owner)return;
    if(action==='disconnect'&&!confirm('Disconnect Google Health and delete workouts imported from it?'))return;
+   const currentAction=++actionRevision;
    try{
     const result=await request(action,'POST',owner);
-    if(getUser()?.id!==owner)return;
+    if(getUser()?.id!==owner||currentAction!==actionRevision)return;
     if(action==='start'){location.assign(result.url);return;}
+    revision++;
     if(action==='disconnect'){
-     revision++;
      render({configured:result.invited,invited:result.invited});
+    }else{
+     // A successful import proves this account is connected and invited, even
+     // when it imported zero rows or an earlier status request failed.
+     render({configured:true,invited:true,connected:true,hasMore:result.hasMore,lastSynced:result.lastSynced});
     }
     await loadRides();
-    if(getUser()?.id!==owner)return;
+    if(getUser()?.id!==owner||currentAction!==actionRevision)return;
     if(action==='disconnect'){
      message.textContent='Google Health disconnected and its imports removed.';
      return;
     }
     find('older').hidden=!result.hasMore;
-    message.textContent=`${result.imported} workouts saved or updated.`+
-     (result.skipped?` ${result.skipped} entries skipped because details were missing or they repeated in this batch.`:'');
+    message.textContent=googleHealthImportMessage(result);
    }catch(error){
-    if(getUser()?.id===owner)message.textContent=error.message;
+    if(getUser()?.id===owner&&currentAction===actionRevision)message.textContent=error.message;
    }
   });
  }

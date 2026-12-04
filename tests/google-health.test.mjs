@@ -22,7 +22,8 @@ test('normalizes documented exercise types and keeps missing metrics distinct',(
  assert.equal(ride.record.elevation_m,150);
  assert.equal(ride.record.duration_s,2700);
  assert.equal(ride.record.average_hr,148);
- assert.equal(googleHealthRecording(exercise('OUTDOOR_BIKE','missing'),owner),null);
+ const withoutDistance=googleHealthRecording(exercise('OUTDOOR_BIKE','missing'),owner);
+ assert.equal(withoutDistance.table,'rides');assert.equal(withoutDistance.record.distance_m,null);assert.equal(withoutDistance.record.indoor,false);assert.equal(withoutDistance.record.duration_s,2700);
  const spin=googleHealthRecording(exercise('SPINNING','spin'),owner);
  assert.equal(spin.record.indoor,true);
  assert.equal(spin.record.distance_m,null);
@@ -44,7 +45,7 @@ test('Google Health imports are excluded from calendar exports',()=>{
  assert.equal(out[0].id,'upload');
 });
 
-function fixture(){
+function fixture({pagePoints}={}){
  let row,state,allowed=true;
  const actions=[],writes=new Map();
  const save=async(path,options={})=>{
@@ -92,7 +93,7 @@ function fixture(){
   assert.match(parsed.searchParams.get('fields'),/averageHeartRateBeatsPerMinute/);
   const summary={averageHeartRateBeatsPerMinute:'127'};
   const point=parsed.searchParams.has('pageToken')?exercise('RUNNING','run',summary):exercise('SPINNING','spin',summary);
-  return Response.json({dataPoints:[point],nextPageToken:parsed.searchParams.has('pageToken')?'':'next'});
+  return Response.json({dataPoints:pagePoints||[point],nextPageToken:parsed.searchParams.has('pageToken')?'':'next'});
  };
  const handler=createGoogleHealthHandler({save,request,account:async()=>owner,config:()=>config});
  return {handler,actions,writes,removeInvite:()=>{allowed=false;}};
@@ -153,4 +154,28 @@ test('only invited riders can start OAuth and an invite withdrawn before callbac
  await assert.rejects(invoke(handler,'start'),{status:403});
  assert.match((await invoke(handler,'callback',{query:{state,code:'fake'},cookie})).location,/not_invited/);
  assert.equal(actions.length,0);
+});
+
+test('nanosecond precision does not reject valid active duration or accept duration beyond the interval',()=>{
+ const point=exercise('OUTDOOR_BIKE','precise');
+ point.exercise.interval={startTime:'2026-12-03T08:00:00.123456789Z',endTime:'2026-12-03T09:00:00.987654321Z'};
+ point.exercise.activeDuration='3600.864197532s';
+ assert.equal(googleHealthRecording(point,owner).record.duration_s,3601);
+ point.exercise.activeDuration='3600.864197533s';assert.equal(googleHealthRecording(point,owner),null);
+ point.exercise.activeDuration='invalid';assert.equal(googleHealthRecording(point,owner),null);
+});
+
+test('imports cycling without distance and reports separate skip reasons without exposing recordings',async()=>{
+ const ride=exercise('OUTDOOR_BIKE','no-distance'),invalidTime=exercise('BIKING','bad-time'),invalidDuration=exercise('BIKING','bad-duration');
+ invalidTime.exercise.interval.endTime='not a timestamp';invalidDuration.exercise.activeDuration='4000s';
+ const old=exercise('BIKING','old');old.exercise.interval={startTime:new Date(Date.now()-100*86400000).toISOString(),endTime:new Date(Date.now()-100*86400000+3600000).toISOString()};
+ const missing={...ride,name:'invalid-resource-name'};
+ const {handler,writes}=fixture({pagePoints:[ride,ride,invalidTime,invalidDuration,old,missing]});
+ const start=await invoke(handler,'start'),state=new URL(start.body.url).searchParams.get('state');
+ await invoke(handler,'callback',{query:{state,code:'fake'},cookie:start.headers['Set-Cookie'].split(';')[0]});
+ const result=(await invoke(handler,'import')).body;
+ assert.equal(result.imported,1);assert.equal(result.withoutDistance,1);assert.equal(result.skipped,5);
+ assert.deepEqual(result.skipReasons,{duplicate:1,invalid_time:1,invalid_duration:1,outside_window:1,missing_details:1});
+ assert.equal(writes.size,1);const saved=[...writes.values()][0];assert.equal(saved.distance_m,null);assert.equal(saved.indoor,false);
+ assert(!JSON.stringify(result).includes('no-distance'));assert(!JSON.stringify(result).includes(owner));
 });

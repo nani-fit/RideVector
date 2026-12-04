@@ -16,6 +16,16 @@
         "type": "improved",
         "title": "Shared iPhone companion project",
         "text": "The RideVector iPhone companion source is now maintained in a shared Xcode project with an ActivityVector target. The RideVector companion still imports cycling workouts through the signed-in RideVector website."
+      },
+      {
+        "type": "fixed",
+        "title": "Keep Google Health rides when distance is missing",
+        "text": "Google Health cycling workouts with valid time are now retained even when Google provides no distance. Their distance stays Not recorded; ride counts and recorded time are kept without inventing mileage or marking outdoor rides as indoor. High-precision timestamps and active durations are compared consistently. Import recent workouts again to retry previously skipped records."
+      },
+      {
+        "type": "fixed",
+        "title": "A more reliable Google Health home card",
+        "text": "Connected riders can see their Google Health card even when other account data cannot load or an import returns zero workouts. Temporary connection-status errors retain a known connection and show a retry message. Import results now distinguish invalid or missing times, invalid active durations, entries outside the 90-day window and repeated entries instead of grouping every skip under missing details."
       }
     ]
   },

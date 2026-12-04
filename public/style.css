@@ -226,3 +226,5 @@
   .google-health-metrics > div { padding: 10px; }
   .google-health-metrics .metric-ring { width: min(100%, 106px); }
 }
+
+.google-health-overview-notice{padding:0 25px 16px;color:var(--muted);font-size:12px;line-height:1.6}

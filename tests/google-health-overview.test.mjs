@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {renderGoogleHealthOverview,summarizeGoogleHealth} from '../public/google-health-overview.js';
-import {createGoogleHealthUI} from '../public/google-health-ui.js';
+import {createGoogleHealthUI,googleHealthImportMessage} from '../public/google-health-ui.js';
 
 test('Google Health charts combine rides and workouts within seven local days and preserve missing distance',()=>{
  const now=new Date(2026,11,3,14);
@@ -89,4 +89,28 @@ test('Google Health card renders both meters and labels average heart rate only 
  const [ride,yoga]=recent.children.find(child=>child.tag==='ul').children;
  assert.match(ride.children[1].textContent,/143 bpm average HR/);
  assert.doesNotMatch(yoga.children[1].textContent,/bpm/);
+});
+
+test('import feedback distinguishes missing times, duplicates and the import window',()=>{
+ const text=googleHealthImportMessage({imported:2,skipped:3,withoutDistance:2,skipReasons:{invalid_time:1,duplicate:1,outside_window:1}});
+ assert.match(text,/2 workouts saved/);assert.match(text,/2 cycling workouts had no recorded distance; their time was kept/);
+ assert.match(text,/1 missing or invalid workout times/);assert.match(text,/1 repeated entries/);assert.match(text,/1 outside the 90-day/);
+ assert.doesNotMatch(text,/details were missing or/);
+});
+
+test('a successful zero-row import restores Overview visibility after failed status and transient errors keep it visible',async t=>{
+ const nodes=new Map(),get=id=>{if(!nodes.has(id))nodes.set(id,{hidden:true,textContent:'',children:[],append(node){this.children.push(node);},replaceChildren(){this.children=[];this.textContent='';}});return nodes.get(id);};
+ get('google-health-panel').querySelector=get;
+ const originalDocument=globalThis.document;globalThis.document={getElementById:get,createElement:get};t.after(()=>{globalThis.document=originalDocument;});
+ const user={id:'rider'};let statusFails=true,reads=0;
+ t.mock.method(globalThis,'fetch',async url=>{
+  if(url.endsWith('/status')){if(statusFails)throw Error('Offline');return Response.json({configured:true,invited:true,connected:true});}
+  return Response.json({imported:0,skipped:2,skipReasons:{invalid_time:2},hasMore:false,lastSynced:new Date().toISOString()});
+ });
+ const ui=createGoogleHealthUI({getUser:()=>user,getClient:()=>({auth:{getSession:async()=>({data:{session:{user,access_token:'fixture'}}})}}),getHistory:()=>{reads++;return {rides:[],workouts:[]};},loadRides:async()=>{},busy:(_,run)=>run()});
+ await ui.load();assert.equal(get('dashboard-google-health').hidden,true);assert.equal(reads,0);
+ await get('[data-google-health="import"]').onclick();assert.equal(get('dashboard-google-health').hidden,false);assert.match(get('[data-google-health="message"]').textContent,/invalid workout times/);
+ await ui.load();assert.equal(get('dashboard-google-health').hidden,false);assert.equal(get('google-health-overview-status').hidden,false);assert.match(get('google-health-overview-status').textContent,/Could not refresh/);
+ statusFails=false;await ui.load();assert.equal(get('google-health-overview-status').hidden,true);
+ ui.reset();assert.equal(get('dashboard-google-health').hidden,true);
 });

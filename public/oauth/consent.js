@@ -20,7 +20,7 @@ function fail(message) {
 
 async function showRequest(account) {
  const {data,error} = await client.auth.oauth.getAuthorizationDetails(authorizationId);
- if(error||!data)throw Error('This sign-in request expired. Start again from ActivityVector.');
+ if(error||!data)throw Error('This sign-in request expired. Start again from your workspace.');
  if(data.redirect_url){
   location.replace(activityVectorCallback(data.redirect_url));
   return;
@@ -84,7 +84,7 @@ async function answer(allow) {
  try{
   const action=allow?'approveAuthorization':'denyAuthorization';
   const {data,error}=await client.auth.oauth[action](authorizationId,{skipBrowserRedirect:true});
-  if(error||!data?.redirect_url)throw Error('This sign-in request expired. Start again from ActivityVector.');
+  if(error||!data?.redirect_url)throw Error('This sign-in request expired. Start again from your workspace.');
   location.replace(activityVectorCallback(data.redirect_url));
  }catch(error){
   fail(error.message);

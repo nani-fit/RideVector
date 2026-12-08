@@ -9,6 +9,11 @@
     "changes": [
       {
         "type": "new",
+        "title": "RideVector on Nani Summit",
+        "text": "Your RideVector dashboard is available at ride.nanisummit.app with the same account and ride history. Manage existing provider connections at ridevector.app."
+      },
+      {
+        "type": "new",
         "title": "Continue with RideVector",
         "text": "When shared sign-in is enabled, ActivityVector can use your RideVector account. RideVector and ActivityVector keep their own workout histories."
       }

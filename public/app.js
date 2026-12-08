@@ -1,3 +1,4 @@
+import {createRideVectorAuthClient} from './ridevector-auth.js';
 import {createWorkspace} from './workspace-ui.js';
 import {createWorkouts} from './workouts-ui.js';
 import {formatRidingTime,ridingTimeBreakdown} from './riding-time.js';
@@ -132,7 +133,7 @@ $('#race-form').onsubmit=async e=>{e.preventDefault();if(!user)return;const owne
 document.addEventListener('click',async e=>{const edit=e.target.closest('[data-edit-race]'),archive=e.target.closest('[data-archive-race]');if(edit){raceOpen(races.find(r=>r.id===edit.dataset.editRace));return;}if(!archive||!user)return;const race=races.find(r=>r.id===archive.dataset.archiveRace),owner=user.id;if(!race)return;await busy(archive,async()=>{try{const {error}=await client.from('races').update({archived:!race.archived}).eq('id',race.id).eq('user_id',owner).select('id').single();if(error)throw error;if(user?.id!==owner)return;await loadRaces();notify(race.archived?'Race restored.':'Race archived. You can restore it from Past & archived.');}catch(err){if(user?.id===owner)raceStatus(err.message);}});});
 
 render();
-try{if(!window.supabase)throw Error('Could not load the sign-in client. Please reload.');client=window.supabase.createClient('https://tmqkxgrybawqoxvykonp.supabase.co','sb_publishable_BBHAfO8iGUFa121pWDzu3w_QaEDMI1H');const {data,error}=await client.auth.getSession();if(error)throw error;user=data.session?.user||null;await loadUser();client.auth.onAuthStateChange((event,session)=>{const changed=user?.id!==session?.user?.id;user=session?.user||null;if(event==='PASSWORD_RECOVERY'){recoveryFlow=true;workspaceUI.pauseTour();setTimeout(()=>authOpen('reset'),0);}if(changed){whoopUI.reset();googleHealthUI.reset();workspaceUI.reset();rides=[];races=[];editingRace=null;selectedPayload=null;workoutsUI.reset();calendarSync.reset();zones.reset();coach.reset();planner.reset();$('#detail-dialog').close();$('#race-dialog').close();renderRacePanel();setTimeout(loadUser,0);}});const params=new URLSearchParams(location.search);if(!params.has('strava')&&!params.has('wahoo')&&!params.has('googlecalendar')&&['overview','rides','coach','training','races','connections'].includes(requestedView))showView(requestedView);
+try{if(!window.supabase)throw Error('Could not load the sign-in client. Please reload.');client=createRideVectorAuthClient();const {data,error}=await client.auth.getSession();if(error)throw error;user=data.session?.user||null;await loadUser();client.auth.onAuthStateChange((event,session)=>{const changed=user?.id!==session?.user?.id;user=session?.user||null;if(event==='PASSWORD_RECOVERY'){recoveryFlow=true;workspaceUI.pauseTour();setTimeout(()=>authOpen('reset'),0);}if(changed){whoopUI.reset();googleHealthUI.reset();workspaceUI.reset();rides=[];races=[];editingRace=null;selectedPayload=null;workoutsUI.reset();calendarSync.reset();zones.reset();coach.reset();planner.reset();$('#detail-dialog').close();$('#race-dialog').close();renderRacePanel();setTimeout(loadUser,0);}});const params=new URLSearchParams(location.search);if(!params.has('strava')&&!params.has('wahoo')&&!params.has('googlecalendar')&&['overview','rides','coach','training','races','connections'].includes(requestedView))showView(requestedView);
 if(params.has('whoop')){
  const result=params.get('whoop');
  showView('connections');
@@ -162,3 +163,5 @@ if(params.has('googlehealth')){
 }
 if(params.has('strava')){const result=params.get('strava');showView('connections');notify(stravaResultMessage(result),!['connected','connected_limited','denied'].includes(result));history.replaceState(null,'','/#connections');}if(params.has('wahoo')){const result=params.get('wahoo');showView('connections');notify(wahooResultMessage(result),!['connected','denied'].includes(result));history.replaceState(null,'','/#connections');}}catch(e){notify(e.message,true);}
 
+
+if(new URLSearchParams(location.search).get('shared-sign-in')==='account')authOpen('signup');

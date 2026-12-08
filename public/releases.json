@@ -1,5 +1,20 @@
 [
   {
+    "id": "activityvector-shared-sign-in",
+    "date": "2026-12-07",
+    "title": "Use your RideVector account on ActivityVector",
+    "summary": "Confirm your identity on RideVector to start an ActivityVector session.",
+    "area": "Account",
+    "visual": "journal",
+    "changes": [
+      {
+        "type": "new",
+        "title": "Continue with RideVector",
+        "text": "When shared sign-in is enabled, ActivityVector can use your RideVector account. RideVector and ActivityVector keep their own workout histories."
+      }
+    ]
+  },
+  {
     "id": "google-health-overview",
     "date": "2026-12-03",
     "title": "Google Health workout charts on Overview",

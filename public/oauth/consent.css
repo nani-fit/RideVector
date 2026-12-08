@@ -1,0 +1,13 @@
+.consent-shell { max-width: 555px; padding: clamp(24px, 6vw, 60px) 20px; margin: auto; }
+.consent-shell > .brand { display: inline-block; margin-bottom: 24px; }
+.consent-card { display: grid; gap: 16px; padding: clamp(20px, 6vw, 36px); }
+.consent-card h1 { font-size: clamp(26px, 7vw, 38px); line-height: 1.1; }
+.consent-card p { line-height: 1.55; }
+.consent-card form { display: grid; gap: 12px; }
+.consent-card form[hidden] { display: none; }
+.consent-card label { display: grid; gap: 6px; }
+.consent-card input { width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 16px; }
+.consent-card a { color: var(--ink); }
+.consent-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+#consent-status:empty { display: none; }
+#consent-email { overflow-wrap: anywhere; }

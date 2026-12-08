@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="robots" content="noindex, nofollow">
+ <title>Continue to ActivityVector · RideVector</title>
+ <script src="/theme.js"></script>
+ <link rel="icon" href="/icon.svg">
+ <link rel="stylesheet" href="/style.css">
+ <link rel="stylesheet" href="/oauth/consent.css">
+ <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.102.0/dist/umd/supabase.js" defer></script>
+ <script type="module" src="/oauth/consent.js"></script>
+</head>
+<body>
+ <main class="consent-shell">
+  <a class="brand" href="/">RideVector</a>
+  <section class="card consent-card" aria-labelledby="consent-title">
+   <h1 id="consent-title">Continue to ActivityVector</h1>
+   <p>Your RideVector account confirms your identity. Each app has its own workout history.</p>
+   <p id="consent-status" role="status">Checking your sign-in…</p>
+   <form id="consent-sign-in" hidden>
+    <label>Email<input name="email" type="email" autocomplete="username" required></label>
+    <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+    <button class="primary" type="submit">Sign in to RideVector</button>
+    <a href="/?shared-sign-in=account" target="_blank" rel="noopener">Create a RideVector account or reset your password</a>
+   </form>
+   <div id="consent-decision" hidden>
+    <p id="consent-email"></p>
+    <div class="consent-actions">
+     <button class="primary" id="approve-consent" type="button">Continue to ActivityVector</button>
+     <button class="secondary" id="deny-consent" type="button">Cancel</button>
+    </div>
+   </div>
+   <a href="https://activity.nanisummit.app" id="return-to-activity" hidden>Back to ActivityVector</a>
+  </section>
+ </main>
+</body>
+</html>

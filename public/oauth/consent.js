@@ -1,5 +1,5 @@
 import {createRideVectorAuthClient} from '../ridevector-auth.js';
-import {validateActivityVectorRequest, activityVectorCallback} from './request.js';
+import {validateActivityVectorRequest, activityVectorCallback, isAuthorizationId} from './request.js';
 
 const authorizationId = new URLSearchParams(location.search).get('authorization_id');
 const status = document.getElementById('consent-status');
@@ -34,7 +34,7 @@ async function showRequest(account) {
 }
 
 async function load() {
- if(!authorizationId||!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(authorizationId)){
+ if(!isAuthorizationId(authorizationId)){
   fail('This sign-in link is missing or invalid.');
   return;
  }

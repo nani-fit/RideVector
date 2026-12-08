@@ -1,5 +1,9 @@
 const callback = 'https://wvflydwnfpfeqotfnenr.supabase.co/auth/v1/callback';
 
+export function isAuthorizationId(value) {
+ return typeof value==='string'&&/^[A-Za-z0-9]{32}$/.test(value);
+}
+
 export function activityVectorCallback(value, allowResponseParams=true) {
  const url=new URL(value);
  if(url.origin+url.pathname!==callback||url.username||url.password||url.hash||

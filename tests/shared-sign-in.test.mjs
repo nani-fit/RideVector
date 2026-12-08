@@ -1,9 +1,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {activityVectorCallback,validateActivityVectorRequest} from '../public/oauth/request.js';
+import {activityVectorCallback,isAuthorizationId,validateActivityVectorRequest} from '../public/oauth/request.js';
 import {identify} from '../lib/server.mjs';
 
 const callback='https://wvflydwnfpfeqotfnenr.supabase.co/auth/v1/callback';
+test('consent accepts Supabase authorization IDs as opaque alphanumeric values',()=>{
+ assert.equal(isAuthorizationId('abcdefghijklmnopqrstuv0123456789'),true);
+ for(const value of [null,'7e160176-1ef6-443d-bfb2-b6d3cb05a235','../oauth/authorize','a'.repeat(33)]){
+  assert.equal(isAuthorizationId(value),false);
+ }
+});
 test('sign-in consent accepts only the configured ActivityVector callback and identity scopes',()=>{
  const request={authorization_id:'fixture',client:{name:'ActivityVector'},scope:'openid email',redirect_uri:callback};
  assert.doesNotThrow(()=>validateActivityVectorRequest(request,'fixture'));

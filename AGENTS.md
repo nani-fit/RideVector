@@ -24,6 +24,14 @@ Do not create or configure separate Strava app IDs, client credentials, callback
 - Keep account and API responses out of the service-worker cache. Cache only the explicit public offline allowlist.
 - Do not log OAuth codes, state values, credentials, tokens, private provider responses, or private rider data.
 
+## Cursor and Codex
+
+Work is assigned per task, not per app. The operating rules, the status board, and cross-repository decisions live in the private `nani-fit/nani-context` repository: `WORKFLOW.md`, `STATUS.md`, and `DECISIONS.md`. Read those before editing. If that repository cannot be read, stop and ask for access before making a cross-repository decision.
+
+Start only from an issue with exactly one of `agent:cursor` or `agent:codex`. That label names the agent who implements, on a `cursor/` or `codex/` branch, in one pull request that uses this repository's template. The other agent reviews only when asked, and only by commenting on the pull request. Do not push to the other agent's branch. The repository owner merges and deploys unless the issue says otherwise.
+
+Update `nani-context` `STATUS.md` when the task changes a fact the next agent needs across repositories. A routine fix can stay in the pull request body.
+
 ## Cloud-agent baton
 
 Before implementation, read this file, the relevant product docs, and the applicable private `nani-fit/nani-context` guidance. Inspect the branch diff and tests rather than assuming an earlier agent's work is complete or deployed.

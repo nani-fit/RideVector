@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {validateWorkout,trainingHistory} from '../public/workouts.js';
+import {validateWorkout,trainingHistory,workoutTotals} from '../public/workouts.js';
 import {workoutFromStrava,workoutFromWahoo} from '../lib/workouts.mjs';
 import {workoutsFromFITMessages} from '../public/fit.js';
 import {createSync,defaults} from '../lib/wahoo-routes.mjs';
@@ -79,4 +79,12 @@ test('Wahoo detail uses the owned workout and ignores recording URLs outside the
  assert.equal(response.data.summary.average_hr,143);
  assert.deepEqual(response.data.streams,{});
  assert.deepEqual(calls,['released']);
+});
+
+
+test('running totals exclude rides and keep distance-free runs out of average pace',()=>{
+ const rows=trainingHistory([{...workout,id:'ride',duration_s:7200}],[workout,{...workout,id:'run-no-distance',source_id:'43',duration_s:900,distance_m:null}]);
+ assert.equal(rows.length,3);
+ const runs=rows.filter(row=>row.sport==='running');
+ assert.deepEqual(workoutTotals(runs),{duration:2700,distance:5000,pacedDuration:1800});
 });

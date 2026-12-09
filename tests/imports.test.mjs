@@ -20,6 +20,12 @@ const csv=new TextEncoder().encode('name,date,distance_miles,elevation_ft,durati
 const batch=await readRideFiles([file('Sunday.fit',buffer),file('history.csv',csv),file('bad.fit',corrupt)]);
 assert.equal(batch.items.length,2);assert.equal(batch.failures.length,1);assert.equal(batch.failures[0].name,'bad.fit');
 const repeat=await readRideFiles([file('renamed.fit',buffer)]);assert.equal(batch.items[0].source_id,repeat.items[0].source_id);
+const unified=await readRideFiles([file('Sunday.fit',buffer),file('bad.fit',corrupt)],undefined,{allSports:true});
+assert.equal(unified.items[0].source_id,batch.items[0].source_id);
+assert.equal(unified.items[0]._details.summary.timer_s,3500);
+assert.deepEqual(unified.workouts,[]);
+assert.equal(unified.failures.length,1);
+
 await assert.rejects(()=>readRideFiles(Array(101).fill(file('a.fit',buffer))),/100 files/);
 await assert.rejects(()=>readRideFiles([{size:51*1024*1024}]),/50 MB/);
 const base={...fit,user_id:'a',id:'file',source_id:'fit-id'},strava={...base,id:'strava',source:'strava',source_id:'remote',distance_m:25100,started_at:new Date(+start+10000).toISOString()};

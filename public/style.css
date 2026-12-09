@@ -229,6 +229,24 @@
 
 .google-health-overview-notice{padding:0 25px 16px;color:var(--muted);font-size:12px;line-height:1.6}
 
-#training-view.run-workspace > :not(#workouts-panel) { display: none; }
-#workouts-panel .range-toolbar { margin: 0 0 14px; }
-#workout-summary { font-weight: 600; margin-block: 8px; }
+#training-view.run-workspace > :not(#workouts-panel):not(#training-range):not(#training-dashboard) { display: none; }
+#training-range { margin-bottom: 18px; }
+#training-range .range-toolbar { margin: 0; }
+#training-dashboard { margin-bottom: 24px; }
+#training-dashboard .chart-grid { margin-bottom: 0; }
+.record-list { display: flex; flex-direction: column; gap: 10px; padding: 0 22px 20px; }
+.record-link { display: block; width: 100%; text-align: left; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; color: inherit; }
+.record-link span { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.record-link strong { display: block; font: 600 22px Manrope, system-ui, sans-serif; margin-top: 4px; }
+.record-link small, .record-empty { display: block; margin-top: 4px; color: var(--muted); }
+.record-empty { padding: 0 22px 12px; }
+.sport-rank { list-style: none; margin: 0; padding: 0 22px 18px; }
+.sport-rank li { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.sport-rank li:first-child { border-top: 0; }
+.sport-rank strong { font: 600 16px Manrope, system-ui, sans-serif; }
+.sport-rank small { grid-column: 1; color: var(--muted); }
+@media (max-width: 800px) {
+  #training-dashboard .stats { grid-template-columns: 1fr 1fr; }
+  #training-dashboard .stat h3 { font-size: 22px; white-space: nowrap; }
+  #training-dashboard .chart-grid { grid-template-columns: 1fr; }
+}

@@ -1,9 +1,10 @@
 import {workoutNameButton,workoutDetailHTML,mountWorkoutRecordings} from './workout-details.js';
 import {cleanupRideMap,routeCoordinates} from './details.js';
 import {seriesPoints} from './telemetry.js';
-import {sports,validateWorkout,trainingHistory,workoutTotals} from './workouts.js';
+import {sports,validateWorkout,trainingHistory,trainingScope,dashboardAvailability} from './workouts.js';
+import {trainingDashboardMarkup} from './training-dashboard.js';
 import {readRideFiles} from './imports.js';
-import {RANGE_OPTIONS,dashboardRange,inRange} from './ranges.js';
+import {RANGE_OPTIONS} from './ranges.js';
 import {miles} from './units.js';
 import {formatRidingTime} from './riding-time.js';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -68,33 +69,26 @@ export function createWorkouts({getClient,getUser,getRides,getHistoryStatus,need
   panel.innerHTML=`<div class="card-head"><div><h2 id="workout-heading">Activity history</h2><p id="workout-description">Your rides, runs, and other recorded workouts.</p></div><button type="button" class="secondary" id="workout-add-ride">Add a ride</button></div>
     <div class="range-toolbar"><div class="range-tabs" role="group" aria-label="Workout time range">${rangeButtons}</div></div>
     <div class="planner-controls"><label id="workout-sport-label">Sport <select id="workout-sport"><option value="">All sports</option><option value="cycling">Cycling</option>${sportOptions}</select></label><label><input id="workout-all" type="checkbox"> All history</label></div>
-    <p id="workout-status" role="status" aria-live="polite"></p><div id="workout-summary"></div><div id="workout-list"></div>
+    <p id="workout-status" role="status" aria-live="polite"></p><div id="workout-list"></div>
     <details id="workout-log"><summary id="workout-log-label">Log workout</summary><form id="workout-form" class="workout-form"><label>Name<input name="name" required maxlength="160"></label><label>Sport<select name="sport">${Object.entries(sports).map(([key,value])=>`<option value="${key}">${value}</option>`).join('')}</select></label><label>Start time<input type="datetime-local" name="started_at" required></label><label>Duration (minutes)<input type="number" name="minutes" min="0.02" max="10080" step="any" required></label><label>Distance (km, optional)<input type="number" name="distance" min="0" max="10000" step="any"></label><label>Average heart rate (bpm, optional)<input type="number" name="heart_rate" min="0" max="300" step="any"></label><label>Calories (kcal, optional)<input type="number" name="calories" min="0" max="100000" step="any"></label><button class="primary">Save workout</button></form></details>
     <label class="workout-upload">Import FIT files (up to 20)<input id="workout-files" type="file" accept=".fit" multiple></label><p class="muted">Open a workout to see available routes and sensor charts. Reimport a FIT file to add details to an older import. Cycling recordings also appear in Ride.</p>`;
   const $=id=>panel.querySelector('#'+id);
+  document.getElementById('training-range').append(panel.querySelector('.range-toolbar'));
+  const dashboard=document.getElementById('training-dashboard');
   function render(){
-    const range=dashboardRange(period);
-    const sport=running?'running':$('workout-sport').value;
     const all=trainingHistory(getRides(),workouts);
-    const dated=$('workout-all').checked?all:inRange(all,range.start,range.end);
-    const rows=sport?dated.filter(row=>row.sport===sport):dated;
+    const sport=running?'':$('workout-sport').value;
+    const scope=trainingScope(all,{mode:running?'run':'activity',period,all:$('workout-all').checked,sport});
+    const rows=scope.rows;
     const problem=getHistoryStatus()||message;
     const status=problem||(!getUser()?'Sign in to save and import your training.':'');
     $('workout-status').textContent=status;
-    if(getUser()&&problem){
-      $('workout-summary').textContent='';
-      $('workout-list').replaceChildren();
-      return;
-    }
-    const totals=workoutTotals(rows);
-    const distance=miles(totals.distance);
-    const pace=distance?Math.round(totals.pacedDuration/distance):null;
-    const summary=[rows.length+' '+(running?'runs':'workouts'),formatRidingTime(totals.duration)+' recorded time'];
-    if(running&&distance){
-      summary.push(distance.toLocaleString(undefined,{maximumFractionDigits:2})+' mi',
-        Math.floor(pace/60)+':'+String(pace%60).padStart(2,'0')+' /mi average pace');
-    }
-    $('workout-summary').textContent=summary.join(' · ');
+    const availability=!getUser()?'signed-out':dashboardAvailability(problem);
+    if(availability!=='ready'){
+      dashboard.replaceChildren();
+      if(getUser()&&problem)$('workout-list').replaceChildren();
+      if(availability!=='ready'&&getUser())return;
+    }else dashboard.innerHTML=trainingDashboardMarkup(scope,{mode:running?'run':'activity'});
     $('workout-list').innerHTML=rows.length?`<div class="scroll-table"><table class="ride-table"><thead><tr><th>WORKOUT</th><th>TIME</th><th>DISTANCE</th><th>HEART RATE</th><th>CALORIES</th><th>SOURCE</th><th></th></tr></thead><tbody>${rows.map(w=>`<tr><td>${workoutNameButton(w)}<small class="workout-meta">${esc(label(w.sport))} · ${esc(new Date(w.started_at).toLocaleString())}</small></td><td>${esc(formatRidingTime(w.duration_s))}</td><td>${w.distance_m==null?'—':esc(miles(w.distance_m).toLocaleString(undefined,{maximumFractionDigits:2}))+' mi'}</td><td>${w.average_hr==null?'—':esc(w.average_hr)+' bpm'}</td><td>${w.calories==null?'—':esc(w.calories)+' kcal'}</td><td>${esc(w.source)}${w._copies?.length>1?' · '+w._copies.length+' copies':''}</td><td>${w.sport==='cycling'?`<button class="text-button" data-ride="${esc(w.id)}">Details</button>`:getUser()?`<button class="text-button" data-delete-workout="${esc(w.id)}">Remove source</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty-state">No workouts in this selection. Import recordings or log your next session.</p>';
   }
   function reset(){dialog.close();selectedWorkout=null;detail.innerHTML='';workouts=[];owner=null;message='';$('workout-form').reset();$('workout-files').value='';render();onChange();}

@@ -3,7 +3,7 @@
     "id": "ride-run-activity-beta",
     "date": "2026-12-09",
     "title": "Ride, Run, and Activity in one account",
-    "summary": "Three views of the same workout history on RideVector.",
+    "summary": "Run and Activity now show period trends and records from the same workout history.",
     "area": "Training",
     "visual": "journal",
     "changes": [
@@ -16,6 +16,16 @@
         "type": "improved",
         "title": "Log workouts or import FIT files",
         "text": "Log a run or other workout, or drop a FIT recording into Activity. Cycling and non-cycling sessions appear in the matching views under the same account. No Strava connection is required to log or upload."
+      },
+      {
+        "type": "improved",
+        "title": "Run distance, pace, and records",
+        "text": "Run shows count, distance, recorded time, and average pace for the same five periods as Ride. Pace uses only runs that have a measured distance. The distance trend, longest run, and longest recorded time open that workout."
+      },
+      {
+        "type": "improved",
+        "title": "Activity time by sport",
+        "text": "Activity shows recorded time, active days, session count, and how many sports are in the period you pick. The time trend and the sport ranking follow the sport filter and the all-history choice, along with the workout list."
       }
     ]
   },

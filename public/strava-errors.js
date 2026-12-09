@@ -12,7 +12,7 @@ export function stravaResultMessage(result){
   token_exchange:'Strava could not finish exchanging the authorization code. Start a fresh connection; if this repeats, ask the site owner to check the Strava app credentials and access limits.',
   token_response:'Strava returned an incomplete authorization response. Please start a new connection.',
   state_store:'The connection session could not be checked. Please retry shortly.',
-  connection_save:'Strava authorization returned, but the connection could not be saved. Ask the site owner to check the callback logs; also make sure this Strava account is not already linked to another RideVector account.'
+  connection_save:'Strava authorization returned, but the connection could not be saved. Ask the site owner to check the callback logs; also make sure this Strava account is not already linked to another TrainingVector account.'
  };
  return messages[result]||'Strava connection could not be completed. Please try again.';
 }

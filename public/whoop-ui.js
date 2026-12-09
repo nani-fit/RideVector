@@ -1,3 +1,4 @@
+import {openProviderSetup} from './provider-setup.js';
 import {metricRing} from './metric-ring.js';
 
 const date=value=>value?new Date(value).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'}):'';
@@ -149,7 +150,7 @@ export function createWhoopUI({getClient,getUser,needUser,busy}){
  }
  function on(action,button,perform){
   button.onclick=async()=>{
-   if(!needUser())return;
+   if(!needUser()||(action==='start'&&openProviderSetup()))return;
    if(action==='disconnect'&&!window.confirm('Disconnect this app from WHOOP?'))return;
    const owner=getUser().id,revision=generation;
    await busy(button,async()=>{

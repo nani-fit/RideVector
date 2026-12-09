@@ -41,7 +41,7 @@ export function createPlanner({getClient,getUser,getRides,getRaces,getWorkouts=(
   ].join('')||'<div class="empty-state"><h3>A little space in your calendar.</h3><p>Plan a workout or rest day here. Recorded rides, other workouts and saved races appear automatically.</p></div>';
   $('#calendar-show-archived').checked=includeArchived;$('#calendar-workout-status').textContent=getWorkoutStatus();clearError();
  }
- function render(){renderCalendar();for(const id of ['#dashboard-recap','#training-recap'])renderRecap($(id));for(const id of ['#dashboard-records','#training-records'])renderRecords($(id));onChange();}
+ function render(){renderCalendar();renderRecap($('#dashboard-recap'));renderRecords($('#dashboard-records'));onChange();}
  function reset(){sessions=[];selected=dateKey(new Date());month=calendarDate(selected);week=monday(new Date());editing=null;error='';includeArchived=false;$('#session-dialog').close();render();}
  async function load(){const user=getUser();if(!user){reset();return;}const owner=user.id;try{let rows=[];for(let offset=0;;offset+=500){const result=await getClient().from('training_sessions').select('*').order('session_date').order('id').range(offset,offset+499);if(result.error)throw result.error;if(getUser()?.id!==owner)return;rows.push(...result.data);if(result.data.length<500)break;}sessions=rows;error='';render();}catch(e){if(getUser()?.id===owner){error='Could not load training plans: '+e.message;clearError();}}}
  function restFields(){const rest=$('#session-form [name=session_type]').value==='rest';for(const name of ['duration','distance']){const input=$('#session-form [name='+name+']');input.disabled=rest;if(rest)input.value='';}}

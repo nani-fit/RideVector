@@ -1,3 +1,4 @@
+import {openProviderSetup} from './provider-setup.js';
 const $=id=>document.getElementById(id);
 export function createGoogleCalendar({getClient,getUser,needUser}){
  let state={configured:false,connected:false,lastSynced:null},loaded=false,busy=false,message='',generation=0;
@@ -11,7 +12,7 @@ export function createGoogleCalendar({getClient,getUser,needUser}){
   confirmAccount.hidden=!state.connected||Boolean(email);
   confirmAccount.disabled=busy;
   confirmAccount.onclick=()=>act('start');
-  $('google-calendar-state').textContent=message||(busy?'Loading Google Calendar…':!getUser()?'Sign in to RideVector to connect Google Calendar.':!loaded?'Open Connections to check Google Calendar availability.':!state.configured?'Google Calendar setup is pending. The site owner needs to configure Google sign-in.':state.connected?'Connected.'+(state.lastSynced?' Last synced '+new Date(state.lastSynced).toLocaleString()+'.':' Choose Sync now to create your RideVector training calendar.'):'Ready to connect. Choose your Google account and allow Calendar access.');
+  $('google-calendar-state').textContent=message||(busy?'Loading Google Calendar…':!getUser()?'Sign in to TrainingVector to connect Google Calendar.':!loaded?'Open Connections to check Google Calendar availability.':!state.configured?'Google Calendar setup is pending. The site owner needs to configure Google sign-in.':state.connected?'Connected.'+(state.lastSynced?' Last synced '+new Date(state.lastSynced).toLocaleString()+'.':' Choose Sync now to create your training calendar.'):'Ready to connect. Choose your Google account and allow Calendar access.');
   $('google-calendar-connect').hidden=state.connected;$('google-calendar-connect').disabled=busy||Boolean(getUser()&&loaded&&!state.configured);
   for(const id of ['google-calendar-sync','google-calendar-disconnect','google-calendar-view'])$(id).hidden=!state.connected;
   $('google-calendar-sync').disabled=busy;$('google-calendar-disconnect').disabled=busy;
@@ -20,7 +21,7 @@ export function createGoogleCalendar({getClient,getUser,needUser}){
  }
  async function request(action){const session=await getClient().auth.getSession(),token=session.data.session?.access_token;if(!token)throw Error('Sign in to connect Google Calendar.');const response=await fetch('/api/google-calendar/'+action,{method:action==='status'?'GET':'POST',headers:{Authorization:'Bearer '+token}});const result=await response.json();if(!response.ok)throw Error(result.error||'Google Calendar is unavailable.');return result;}
  async function act(action){
-  if(!needUser()||busy)return;const owner=getUser().id,id=++generation;busy=true;message='';render();
+  if(!needUser()||busy||(action==='start'&&openProviderSetup()))return;const owner=getUser().id,id=++generation;busy=true;message='';render();
   try{let result=await request(action);if(id!==generation||owner!==getUser()?.id)return;
    if(action==='start'){const target=new URL(result.url);if(target.origin!=='https://accounts.google.com')throw Error('Google sign-in returned an invalid address.');location.assign(target.href);return;}
    if(action==='sync'){
@@ -30,7 +31,7 @@ export function createGoogleCalendar({getClient,getUser,needUser}){
      result=await request('sync');if(id!==generation||owner!==getUser()?.id)return;
      writes+=result.writes;
     }
-    message=result.hasMore?'Google Calendar sync paused. Choose Sync now to retry.':'Your RideVector training calendar is synced with Google Calendar.';
+    message=result.hasMore?'Google Calendar sync paused. Choose Sync now to retry.':'Your training calendar is synced with Google Calendar.';
    }
    if(action==='disconnect')message=result.revocationPending?'Disconnected in RideVector. Google could not confirm revocation; remove RideVector access in your Google Account settings.':'Disconnected. Existing entries remain in Google Calendar.';
    const status=await request('status');if(id===generation&&owner===getUser()?.id){state=status;loaded=true;}

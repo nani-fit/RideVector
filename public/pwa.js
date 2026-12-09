@@ -12,7 +12,7 @@ window.addEventListener('online',connectivity);window.addEventListener('offline'
 document.addEventListener('submit',event=>{if(!navigator.onLine&&document.body.classList.contains('app-page')){event.preventDefault();event.stopImmediatePropagation();offline.hidden=false;}},true);
 
 const update=document.createElement('section');update.className='app-update';update.setAttribute('aria-label','Application update');update.hidden=true;
-update.innerHTML='<div><strong>A fresh RideVector is ready.</strong><p>Finish what you’re doing, then reload to update.</p><span data-update-status role="status"></span></div><div><button type="button" class="primary" data-apply-update>Reload & update</button><button type="button" class="text-button" data-later-update>Later</button></div>';
+update.innerHTML='<div><strong>A fresh TrainingVector is ready.</strong><p>Finish what you’re doing, then reload to update.</p><span data-update-status role="status"></span></div><div><button type="button" class="primary" data-apply-update>Reload & update</button><button type="button" class="text-button" data-later-update>Later</button></div>';
 document.body.append(update);
 function offerUpdate(){if(registration?.waiting)update.hidden=false;}
 update.querySelector('[data-later-update]').addEventListener('click',()=>update.hidden=true);
@@ -33,7 +33,7 @@ if('serviceWorker' in navigator&&location.hostname!=='cyclingdata.vercel.app'){
  navigator.serviceWorker.register('/sw.js',{scope:'/',updateViaCache:'none'}).then(value=>{
   registration=value;offerUpdate();navigator.serviceWorker.ready.then(()=>{const message=document.querySelector('[data-offline-readiness]');if(message)message.textContent='Public offline guides are ready on this device. Private rides and saving still need a connection.';});
   registration.addEventListener('updatefound',()=>{const worker=registration.installing;worker?.addEventListener('statechange',()=>{if(worker.state==='installed'&&navigator.serviceWorker.controller)offerUpdate();});});
- }).catch(()=>{const message=document.querySelector('[data-offline-readiness]');if(message)message.textContent='Offline setup could not finish. Keep a connection available and reopen RideVector to retry.';});
+ }).catch(()=>{const message=document.querySelector('[data-offline-readiness]');if(message)message.textContent='Offline setup could not finish. Keep a connection available and reopen TrainingVector to retry.';});
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&navigator.onLine&&Date.now()-lastUpdateCheck>30*60000){lastUpdateCheck=Date.now();registration?.update().catch(()=>{});offerUpdate();}});
 }
 const more=document.getElementById('mobile-more-dialog'),moreButton=document.getElementById('mobile-more');

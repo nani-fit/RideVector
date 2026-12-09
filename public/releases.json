@@ -2,11 +2,21 @@
   {
     "id": "ride-run-activity-beta",
     "date": "2026-12-09",
-    "title": "Ride, Run, and Activity in one account",
-    "summary": "Run and Activity now show period trends and records from the same workout history.",
+    "title": "TrainingVector brings Ride, Run, and Activity together",
+    "summary": "Ride, Run, and Activity share one dashboard at train.nanisummit.app.",
     "area": "Training",
     "visual": "journal",
     "changes": [
+      {
+        "type": "improved",
+        "title": "A shared dashboard on all three tabs",
+        "text": "Choose Ride, Run, or Activity with the same calendar, coach, races, records, and imports within reach. If you have connected WHOOP or Google Health, its dashboard card follows you between tabs. The dashboard keeps your workout history, sport-specific summaries, and cycling metrics available under one TrainingVector account."
+      },
+      {
+        "type": "new",
+        "title": "My Runs and My Activities",
+        "text": "Search your full running or multisport history without changing your dashboard period. Open workout details, log a workout, or import FIT files from either journal."
+      },
       {
         "type": "new",
         "title": "Run and Activity tabs",

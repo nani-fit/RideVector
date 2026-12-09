@@ -1,4 +1,4 @@
-import {orderedKeys,moveKey,cleanPreferences,tourSteps} from './workspace-model.js';
+import {orderedKeys,moveKey,cleanPreferences,isDashboardView,tourSteps} from './workspace-model.js';
 
 export function createWorkspace({getClient,getUser,getView,showView,needUser,canOfferTour=()=>true}){
   const $=id=>document.getElementById(id),groups=[],defaults={};
@@ -8,7 +8,7 @@ export function createWorkspace({getClient,getUser,getView,showView,needUser,can
   // column widths and preserve every existing card node and event listener.
   const overview=$('overview-view');overview.classList.add('arrange-overview');
   const stats=overview.querySelector(':scope > .stats'),statLabel=overview.querySelector(':scope > .section-label');
-  const statSection=document.createElement('div');statSection.className='layout-stat-section';overview.insertBefore(statSection,stats);if(statLabel)statSection.append(statLabel);statSection.append(stats);
+  const statSection=document.createElement('div');statSection.id='your-riding-numbers';statSection.className='layout-stat-section';overview.insertBefore(statSection,stats);if(statLabel)statSection.append(statLabel);statSection.append(stats);
   const charts=overview.querySelector(':scope > .chart-grid');
   for(const card of [...charts.children]){card.classList.add(card.classList.contains('progress-card')?'layout-chart-wide':'layout-chart-narrow');overview.insertBefore(card,charts);}charts.remove();
   const recent=overview.querySelector(':scope > .recent'),duplicateNote=$('duplicate-note');
@@ -17,12 +17,13 @@ export function createWorkspace({getClient,getUser,getView,showView,needUser,can
     const items=nodes.map((node,index)=>{const key=id+'-'+(node.id||(names[index]||'section-'+index).toLowerCase().replace(/[^a-z0-9]+/g,'-'));node.dataset.layoutKey=key;node.dataset.layoutGroup=id;node.classList.add('layout-section');return {key,node,name:names[index]||'Section'};});
     const value={id,root,items,view};groups.push(value);defaults[id]=items.map(item=>item.key);return value;
   }
-  group('overview',overview,[...overview.children].filter(node=>!node.classList.contains('range-toolbar')),['Your riding numbers','Race coach','Weekly training recap','WHOOP','Google Health','Distance chart','Weekly goal','Fitness and fatigue','Your races','Personal records','Training shortcut','Recent rides','Connections and privacy'],'overview');
+  group('overview',overview,[...overview.children],['Cycling totals','Race coach','Weekly training recap','WHOOP','Google Health','Distance chart','Weekly goal','Fitness and fatigue','Your races','Personal records','Training shortcut','Recent rides','Connections and privacy'],'overview');
   group('stats',stats,[...stats.children],['Distance','Climbing','Riding time','Ride count'],'overview');
   const footer=overview.querySelector('.bottom-grid');group('footer',footer,[...footer.children],['Bring your rides','Your privacy'],'overview');
-  for(const [view,names] of [['training',['All your training','Power and heart-rate zones','Training calendar','Weekly training recap','Personal records']],['connections',['Wahoo connection','Strava connection','File imports','Google Health','WHOOP','Calendar connections']]]){
+  for(const [view,names] of [['training',['Workout history','Power and heart-rate zones','Training calendar']],['connections',['Wahoo connection','Strava connection','File imports','Google Health','WHOOP','Calendar connections']]]){
     const root=$(view+'-view');group(view,root,[...root.children],names,view);
   }
+  function canArrange(){return isDashboardView(getView())||groups.some(g=>g.view===getView());}
   function currentKeys(g){return [...g.root.children].map(node=>node.dataset.layoutKey).filter(key=>g.items.some(item=>item.key===key));}
   function apply(){for(const g of groups)for(const key of orderedKeys(preferences.section_order[g.id],defaults[g.id]))g.root.append(g.items.find(item=>item.key===key).node);decorate();}
   function say(text){status.textContent=text;}
@@ -41,7 +42,7 @@ export function createWorkspace({getClient,getUser,getView,showView,needUser,can
       }
       const index=keys.indexOf(item.key);tools.querySelector('[data-layout-move="-1"]').disabled=index===0;tools.querySelector('[data-layout-move="1"]').disabled=index===keys.length-1;
     }}
-    $('arrange-sections').setAttribute('aria-pressed',String(editing));const arrangeLabel=editing?'Done arranging':'Arrange sections';if($('arrange-sections').textContent!==arrangeLabel)$('arrange-sections').textContent=arrangeLabel;$('restore-sections').hidden=!editing||!groups.some(g=>g.view===getView());
+    $('arrange-sections').setAttribute('aria-pressed',String(editing));const arrangeLabel=editing?'Done arranging':'Arrange sections';if($('arrange-sections').textContent!==arrangeLabel)$('arrange-sections').textContent=arrangeLabel;$('restore-sections').hidden=!editing||!canArrange();
     document.body.classList.toggle('arranging-sections',editing);
   }
   function queueSave(){
@@ -93,7 +94,7 @@ export function createWorkspace({getClient,getUser,getView,showView,needUser,can
     const {data,error}=await getClient().from('workspace_preferences').select('section_order,onboarding_seen').eq('user_id',account).maybeSingle();if(error)throw error;if(owner!==account||generation!==token||getUser()?.id!==account)return;
     preferences=cleanPreferences(data,defaults);loaded=true;$('arrange-sections').disabled=false;apply();say('');
   }catch{if(owner===account&&generation===token){loaded=true;preferences=cleanPreferences(null,defaults);say('Could not load your saved workspace. Retry before changing your layout.');$('retry-workspace-save').hidden=false;$('arrange-sections').disabled=true;loaded=false;}}}
-  function viewChanged(){cancelDrag();const available=groups.some(g=>g.view===getView());$('arrange-sections').hidden=!available&&!editing;$('restore-sections').hidden=!editing||!available;}
+  function viewChanged(){cancelDrag();const available=canArrange();$('arrange-sections').hidden=!available&&!editing;$('restore-sections').hidden=!editing||!available;}
   apply();viewChanged();
   return {load,reset,offerTour,viewChanged,pauseTour:()=>{tourOwner=null;dialog.close();}};
 }

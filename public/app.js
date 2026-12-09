@@ -1,4 +1,3 @@
-import {openProviderSetup} from './provider-setup.js';
 import {createRideVectorAuthClient} from './ridevector-auth.js';
 import {createWorkspace} from './workspace-ui.js';
 import {isDashboardView} from './workspace-model.js';
@@ -108,7 +107,7 @@ async function loadUser(){whoopUI.reset();googleHealthUI.reset();historyOwner=nu
 async function api(path,method='GET'){const {data}=await client.auth.getSession();const r=await fetch('/api/strava/'+path,{method,headers:{Authorization:'Bearer '+data.session?.access_token}});const out=await r.json();if(!r.ok)throw Error(out.error||'Connection request failed.');return out;}
 function loadOverviewConnections(){whoopUI.load({overview:true});googleHealthUI.load();}
 async function loadConnection(){whoopUI.load();googleHealthUI.load();wahooUI.load();try{connection=await api('status');$('#strava-status').textContent=connection.connected?'Connected to Strava':connection.configured?'Ready to connect':'Setup required';$('#strava-permissions').textContent=connection.connected?(connection.activityAccess==='all'?'Activity access: includes private activities.':connection.activityAccess==='limited'?'Activity access: Everyone and Followers activities only. Private activities and privacy-zone data are excluded.':'Activity access is missing. Reconnect Strava to import rides.'):'Private-activity access is optional. Keep the basic activity permission checked to import your rides.';$('#connect-strava').hidden=connection.connected;$('#sync-strava').hidden=!connection.connected;$('#disconnect-strava').hidden=!connection.connected;$('#strava-message').textContent=connection.connected?(connection.lastSynced?'Last imported '+new Date(connection.lastSynced).toLocaleString():'Ready for your first import.'):connection.configured?'':'Strava connection is being configured. You can still upload files or log rides.';}catch(e){$('#strava-message').textContent=e.message;}}
-async function stravaConnect(){if(!needUser()||openProviderSetup())return;try{const {url}=await api('start','POST');location.assign(url);}catch(e){notify(e.message,true);showView('connections');}}
+async function stravaConnect(){if(!needUser())return;try{const {url}=await api('start','POST');location.assign(url);}catch(e){notify(e.message,true);showView('connections');}}
 async function saveRides(items){
  if(!user)throw Error('Sign in before importing rides.');
  const owner=user.id,validated=items.map(item=>{const {_details,...r}=validateRide(item);return {...r,user_id:owner};});

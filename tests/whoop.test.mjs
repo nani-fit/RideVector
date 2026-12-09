@@ -26,7 +26,9 @@ test('encrypted tokens are bound to the account and reject tampering',()=>{
  assert.throws(()=>unsealWhoopTokens(cipher,'some-other-owner'),/Disconnect/);
  assert.throws(()=>unsealWhoopTokens(cipher.slice(0,-1),owner),/Disconnect/);
 });
-test('WHOOP authorizes with single-use state, refreshes under a lease and revokes on disconnect',async()=>{
+test('WHOOP authorizes on TrainingVector, refreshes existing tokens and revokes on disconnect',async t=>{
+ process.env.TRAININGVECTOR_OAUTH_PROVIDERS='whoop';
+ t.after(()=>delete process.env.TRAININGVECTOR_OAUTH_PROVIDERS);
  let state,connection,provider=[],storage=[];
  const save=async(path,options={})=>{
   storage.push([path,options]);
@@ -57,13 +59,14 @@ test('WHOOP authorizes with single-use state, refreshes under a lease and revoke
  }}));
  const run=async(action,verb,extraQuery={},headers={authorization:'Bearer fixture'})=>{
   const res={code:0,headers:{},setHeader(name,value){this.headers[name]=value;},status(code){this.code=code;return this;},json(data){this.data=data;},redirect(code,url){this.code=code;this.url=url;}};
-  await handler({method:verb,query:{whoopAction:action,...extraQuery},headers},res);return res;
+  await handler({method:verb,query:{whoopAction:action,...extraQuery},headers:{host:'train.nanisummit.app',...headers}},res);return res;
  };
  assert.equal((await run('status','GET',{},{})).code,401);
  assert.equal((await run('start','GET')).code,405);
  const start=await run('start','POST');
  const url=new URL(start.data.url),authState=url.searchParams.get('state'),cookie=start.headers['Set-Cookie'].split(';')[0];
- assert.equal(url.searchParams.get('redirect_uri'),origin+'/api/whoop/callback');
+ assert.equal(url.searchParams.get('redirect_uri'),'https://train.nanisummit.app/api/whoop/callback');
+ assert.match((await run('callback','GET',{state:authState,code:'code'},{cookie,host:new URL(origin).host})).url,/whoop=expired/);
  assert.match(start.headers['Set-Cookie'],/HttpOnly; Secure; SameSite=Lax/);
  assert.match((await run('callback','GET',{state:authState,code:'code'},{})).url,/whoop=expired/);
  assert.match((await run('callback','GET',{state:authState,code:'code'},{cookie})).url,/whoop=connected/);

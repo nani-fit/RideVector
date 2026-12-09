@@ -8,7 +8,7 @@ const state='a'.repeat(64),owner='00000000-0000-0000-0000-000000000001';
 const workout={id:42,starts:'2026-11-11T12:00:00Z',workout_type_id:15,name:'Morning ride',workout_summary:{name:'Coffee ride',distance_accum:'30000.25',duration_active_accum:'3600.0',duration_total_accum:'3900',ascent_accum:'200',power_avg:'170.2',heart_rate_avg:'130',speed_avg:'8.2'}};
 const token={access_token:'test-access',refresh_token:'test-refresh',expires_in:7200,scope:'user_read workouts_read'};
 const response=()=>({headers:{},setHeader(k,v){this.headers[k]=v;},redirect(status,url){this.status=status;this.url=url;},status(n){this.code=n;return this;},json(data){this.data=data;}});
-const req={method:'GET',headers:{cookie:'ridevector_wahoo_oauth='+defaults.hash(state)},query:{state,code:'test-code'}};
+const req={method:'GET',headers:{host:'ridevector.app',cookie:'ridevector_wahoo_oauth='+defaults.hash(state)},query:{state,code:'test-code'}};
 test('Wahoo decimal mapping rejects noncycling, incomplete and invalid data; keeps active time distinct',()=>{
  const r=recording(workout,owner);assert.equal(r.ride.duration_s,3600);assert.equal(r.payload.summary.moving_s,null);assert.equal(r.payload.summary.timer_s,3600);assert.equal(r.payload.summary.average_watts,170.2);assert.equal(r.ride.user_id,owner);
  for(const override of [{workout_type_id:1},{workout_type_id:17},{workout_summary:null},{starts:'bad'},{id:-1},{workout_summary:{distance_accum:'bad',duration_active_accum:'1'}}])assert.equal(recording({...workout,...override},owner),null);
@@ -25,7 +25,7 @@ test('OAuth callback binds browser state, consumes it once, validates profile, a
  let res=response();await createCallback(d)(req,res);assert.equal(new URL(res.url).searchParams.get('wahoo'),'connected');
  assert.ok(res.headers['Set-Cookie'].includes('Max-Age=0'));const saved=calls.find(c=>c.path.startsWith('wahoo_connections')).options.body;assert.equal(saved.user_id,owner);assert.equal(saved.wahoo_user_id,123);assert.ok(!res.url.includes(token.access_token));
  res=response();await createCallback(d)(req,res);assert.equal(new URL(res.url).searchParams.get('wahoo'),'expired');
- for(const changed of [{headers:{}},{query:{...req.query,state:'invalid'}},{headers:{cookie:'ridevector_wahoo_oauth='+'b'.repeat(64)}}]){const count=calls.length;await createCallback(d)({...req,...changed},response());assert.equal(calls.length,count);}
+ for(const changed of [{headers:{host:'ridevector.app'}},{query:{...req.query,state:'invalid'}},{headers:{host:'ridevector.app',cookie:'ridevector_wahoo_oauth='+'b'.repeat(64)}}]){const count=calls.length;await createCallback(d)({...req,...changed},response());assert.equal(calls.length,count);}
  assert.ok(!JSON.stringify(logs).includes('test-access'));
 });
 test('denial and missing scopes do not create connections; logs omit token error details',async()=>{
@@ -34,7 +34,7 @@ test('denial and missing scopes do not create connections; logs omit token error
  assert.ok(!calls.some(c=>c.startsWith('wahoo_connections')));assert.deepEqual(logs,['token_exchange']);
 });
 test('OAuth start authenticates before touching state and requests only profile/workout reads',async()=>{
- const calls=[];let res=response();await createStart({...defaults,configured:()=>true,identify:async()=>owner,db:async(p,o)=>{calls.push({p,o});}})({method:'POST'},res);
+ const calls=[];let res=response();await createStart({...defaults,configured:()=>true,identify:async()=>owner,db:async(p,o)=>{calls.push({p,o});}})({method:'POST',headers:{host:'ridevector.app'}},res);
  const url=new URL(res.data.url);assert.equal(url.searchParams.get('scope'),'user_read workouts_read');assert.equal(url.searchParams.get('redirect_uri'),'https://ridevector.app/api/wahoo/callback');assert.ok(!JSON.stringify(calls).includes(url.searchParams.get('state')));assert.ok(res.headers['Set-Cookie'].includes('HttpOnly; Secure; SameSite=Lax'));
  const count=calls.length;await assert.rejects(()=>createStart({...defaults,identify:async()=>{throw Error('unauthorized');},db:async()=>calls.push('bad')})({method:'POST'},response()));assert.equal(calls.length,count);
 });
@@ -66,4 +66,33 @@ test('cycling list entries without summaries are hydrated before eligibility is 
 test('disconnect revokes the provider and deletes only its connection, retaining rides',async()=>{
  const calls=[];let released=false;const c={user_id:owner};const d={...defaults,identify:async()=>owner,connection:async()=>c,acquire:async()=>c,access:async()=>token.access_token,wahoo:async(p,o,opts)=>{assert.equal(p,'permissions');assert.equal(opts.method,'DELETE');calls.push('revoke');},db:async(p,o)=>{calls.push(p);assert.equal(o.method,'DELETE');},release:async()=>{released=true;}};
  await createDisconnect(d)({method:'POST'},response());assert.equal(calls[0],'revoke');assert.ok(calls[1].startsWith('wahoo_connections?'));assert.ok(!calls.some(p=>p.startsWith('rides?')));assert.ok(released);
+});
+
+test('new Wahoo grants exchange on TrainingVector and reject cross-host state',async t=>{
+ process.env.TRAININGVECTOR_OAUTH_PROVIDERS='wahoo';
+ t.after(()=>delete process.env.TRAININGVECTOR_OAUTH_PROVIDERS);
+ const host='train.nanisummit.app',redirect='https://'+host+'/api/wahoo/callback';
+ let pending,exchange;
+ const deps={...defaults,configured:()=>true,identify:async()=>owner,
+  db:async(path,options)=>{
+   if(path==='wahoo_oauth_states'){pending=options.body;return [];}
+   if(path.startsWith('wahoo_oauth_states?state_hash=eq.')&&path.includes(pending?.state_hash)){
+    const row=pending;pending=null;return [row];
+   }
+   return [];
+  },tokenRequest:async fields=>{exchange=fields;return token;},wahoo:async()=>({id:123})};
+ const started=response();
+ await createStart(deps)({method:'POST',headers:{host}},started);
+ const consent=new URL(started.data.url);
+ assert.equal(consent.searchParams.get('redirect_uri'),redirect);
+ const query={state:consent.searchParams.get('state'),code:'fixture-code'};
+ const cookie=started.headers['Set-Cookie'].split(';')[0];
+ const rejected=response();
+ await createCallback(deps)({method:'GET',query,headers:{host:'ridevector.app',cookie}},rejected);
+ assert.match(rejected.url,/wahoo=browser_session/);
+ assert.equal(exchange,undefined);
+ const done=response();
+ await createCallback(deps)({method:'GET',query,headers:{host,cookie}},done);
+ assert.equal(done.url,'https://'+host+'/?wahoo=connected');
+ assert.equal(exchange.redirect_uri,redirect);
 });

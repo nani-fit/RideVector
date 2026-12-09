@@ -45,7 +45,7 @@ test('Google Health imports are excluded from calendar exports',()=>{
  assert.equal(out[0].id,'upload');
 });
 
-function fixture({pagePoints}={}){
+function fixture({pagePoints,configuration=config}={}){
  let row,state,allowed=true;
  const actions=[],writes=new Map();
  const save=async(path,options={})=>{
@@ -95,16 +95,16 @@ function fixture({pagePoints}={}){
   const point=parsed.searchParams.has('pageToken')?exercise('RUNNING','run',summary):exercise('SPINNING','spin',summary);
   return Response.json({dataPoints:pagePoints||[point],nextPageToken:parsed.searchParams.has('pageToken')?'':'next'});
  };
- const handler=createGoogleHealthHandler({save,request,account:async()=>owner,config:()=>config});
+ const handler=createGoogleHealthHandler({save,request,account:async()=>owner,config:()=>configuration});
  return {handler,actions,writes,removeInvite:()=>{allowed=false;}};
 }
 
-async function invoke(handler,action,{query={},cookie}={}){
+async function invoke(handler,action,{query={},cookie,host=new URL(origin).host}={}){
  const headers={};
  const response={headers,setHeader:(key,value)=>{headers[key]=value;},status(code){this.code=code;return this;},
   json(body){this.body=body;},redirect(code,location){this.code=code;this.location=location;}};
  await handler({method:['status','callback'].includes(action)?'GET':'POST',query:{googleHealthAction:action,...query},
-  headers:cookie?{cookie}:{}},response);
+  headers:{host,...(cookie?{cookie}:{})}},response);
  return response;
 }
 
@@ -178,4 +178,19 @@ test('imports cycling without distance and reports separate skip reasons without
  assert.deepEqual(result.skipReasons,{duplicate:1,invalid_time:1,invalid_duration:1,outside_window:1,missing_details:1});
  assert.equal(writes.size,1);const saved=[...writes.values()][0];assert.equal(saved.distance_m,null);assert.equal(saved.indoor,false);
  assert(!JSON.stringify(result).includes('no-distance'));assert(!JSON.stringify(result).includes(owner));
+});
+
+test('Google Health exchanges a TrainingVector callback with its exact registered URL',async t=>{
+ process.env.TRAININGVECTOR_OAUTH_PROVIDERS='google-health';
+ t.after(()=>delete process.env.TRAININGVECTOR_OAUTH_PROVIDERS);
+ const host='train.nanisummit.app',redirect='https://'+host+'/api/google-health/callback';
+ const {handler,actions}=fixture({configuration:{...config,origin:'https://ridevector.app'}});
+ const start=await invoke(handler,'start',{host});
+ const consent=new URL(start.body.url),state=consent.searchParams.get('state');
+ const cookie=start.headers['Set-Cookie'].split(';')[0];
+ assert.equal(consent.searchParams.get('redirect_uri'),redirect);
+ assert.match((await invoke(handler,'callback',{query:{state,code:'fake'},cookie,host:'ridevector.app'})).location,/expired/);
+ const done=await invoke(handler,'callback',{query:{state,code:'fake'},cookie,host});
+ assert.equal(done.location,'https://'+host+'/?googlehealth=connected#connections');
+ assert.equal(new URLSearchParams(actions.find(action=>action.parsed.pathname==='/token').options.body).get('redirect_uri'),redirect);
 });

@@ -57,7 +57,7 @@ globalThis.fetch=async(input,options={})=>{
  tombstones.delete(event.id);events=events.filter(e=>e.id!==event.id);events.push(event);return Response.json(event);
 };
 const response=()=>({headers:{},setHeader(k,v){this.headers[k]=v;},status(n){this.code=n;return this;},json(v){this.body=v;},redirect(n,url){this.code=n;this.location=url;}});
-async function call(action,method=action==='status'||action==='callback'?'GET':'POST',query={},headers={authorization:'Bearer session'}){const res=response();await handler({method,query:{action,...query},headers},res);return res;}
+async function call(action,method=action==='status'||action==='callback'?'GET':'POST',query={},headers={authorization:'Bearer session'}){const res=response();await handler({method,query:{action,...query},headers:{host:new URL(process.env.GOOGLE_CALENDAR_ORIGIN||'https://ridevector.app').host,...headers}},res);return res;}
 async function confirmAccount(){
  const started=await call('start');
  const state=new URL(started.body.url).searchParams.get('state');
@@ -88,6 +88,18 @@ try{
  calendarRole='owner';
  assert.match((await confirmAccount()).location,/googlecalendar=account_confirmed/);
  assert.equal(connections[0].calendar_id,'app-calendar@google');
+ process.env.TRAININGVECTOR_OAUTH_PROVIDERS='google-calendar';
+ const trainHost='train.nanisummit.app',trainCallback='https://'+trainHost+'/api/google-calendar/callback';
+ const next=await call('start','POST',{},{host:trainHost,authorization:'Bearer session'});
+ const nextAuth=new URL(next.body.url),nextState=nextAuth.searchParams.get('state'),nextCookie=next.headers['Set-Cookie'].split(';')[0];
+ assert.equal(nextAuth.searchParams.get('redirect_uri'),trainCallback);
+ assert.match((await call('callback','GET',{state:nextState,code:'wrong-origin'},{cookie:nextCookie})).location,/googlecalendar=failed/);
+ const confirmed=await call('callback','GET',{state:nextState,code:'train-confirm'},{host:trainHost,cookie:nextCookie});
+ assert.match(confirmed.location,new RegExp('^https://'+trainHost+'/'));
+ assert.equal(exchanges.at(-1).get('redirect_uri'),trainCallback);
+ assert.equal(connections[0].calendar_id,'app-calendar@google');
+ delete process.env.TRAININGVECTOR_OAUTH_PROVIDERS;
+
  assert.equal(connections[0].last_synced_at,existingSync);
  assert.deepEqual(writes,[]);
  assert(!connections[0].tokens.includes(googleEmail));

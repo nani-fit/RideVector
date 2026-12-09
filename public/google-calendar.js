@@ -1,4 +1,3 @@
-import {openProviderSetup} from './provider-setup.js';
 const $=id=>document.getElementById(id);
 export function createGoogleCalendar({getClient,getUser,needUser}){
  let state={configured:false,connected:false,lastSynced:null},loaded=false,busy=false,message='',generation=0;
@@ -21,9 +20,9 @@ export function createGoogleCalendar({getClient,getUser,needUser}){
  }
  async function request(action){const session=await getClient().auth.getSession(),token=session.data.session?.access_token;if(!token)throw Error('Sign in to connect Google Calendar.');const response=await fetch('/api/google-calendar/'+action,{method:action==='status'?'GET':'POST',headers:{Authorization:'Bearer '+token}});const result=await response.json();if(!response.ok)throw Error(result.error||'Google Calendar is unavailable.');return result;}
  async function act(action){
-  if(!needUser()||busy||(action==='start'&&openProviderSetup()))return;const owner=getUser().id,id=++generation;busy=true;message='';render();
+  if(!needUser()||busy)return;const owner=getUser().id,id=++generation;busy=true;message='';render();
   try{let result=await request(action);if(id!==generation||owner!==getUser()?.id)return;
-   if(action==='start'){const target=new URL(result.url);if(target.origin!=='https://accounts.google.com')throw Error('Google sign-in returned an invalid address.');location.assign(target.href);return;}
+   if(action==='start'){const target=new URL(result.url);if(target.origin!=='https://accounts.google.com'&&!['https://ridevector.app/#connections','https://train.nanisummit.app/#connections'].includes(target.href))throw Error('Google sign-in returned an invalid address.');location.assign(target.href);return;}
    if(action==='sync'){
     let writes=result.writes;
     while(result.hasMore&&result.writes>0){

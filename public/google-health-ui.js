@@ -1,4 +1,3 @@
-import {openProviderSetup} from './provider-setup.js';
 import {renderGoogleHealthOverview} from './google-health-overview.js';
 
 export const googleHealthResultMessage=result=>({
@@ -86,7 +85,7 @@ export function createGoogleHealthUI({getClient,getUser,loadRides,busy,getHistor
   const button=find(action);
   button.onclick=()=>busy(button,async()=>{
    const owner=getUser()?.id;
-   if(!owner||(action==='start'&&openProviderSetup()))return;
+   if(!owner)return;
    if(action==='disconnect'&&!confirm('Disconnect Google Health and delete workouts imported from it?'))return;
    const currentAction=++actionRevision;
    try{

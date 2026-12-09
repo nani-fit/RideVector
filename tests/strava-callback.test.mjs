@@ -1,15 +1,16 @@
 import assert from 'node:assert/strict';
 import {createCallback} from '../api/strava/callback.mjs';
 import {hash,same,stateCookie,cookie,method} from '../lib/server.mjs';
+import {providerStateHash,trainingOrigin} from '../lib/provider-sign-in.mjs';
 import {stravaResultMessage} from '../public/strava-errors.js';
 const state='a'.repeat(64),origin='https://ridevector.app';
-async function run({query={},cookieValue=hash(state),expired=false,failStage=null,tokenScope=undefined}={}){
+async function run({query={},cookieValue=hash(state),expired=false,failStage=null,tokenScope=undefined,host='ridevector.app'}={}){
  const calls=[],logs=[];
  const deps={hash,same,stateCookie,cookie,method,origin,log:reason=>logs.push(reason),
   db:async(path,options)=>{calls.push({path,options});if(failStage==='save'&&path.startsWith('strava_connections'))throw Error('must not be logged');return path.startsWith('strava_oauth_states')?(expired?[]:[{user_id:'test-user'}]):[];},
   tokenRequest:async()=>{calls.push({token:true});if(failStage==='token')throw Error('secret must not be logged');return {scope:tokenScope,athlete:{id:123},access_token:'test-access',refresh_token:'test-refresh',expires_at:123456};}
  };
- const req={method:'GET',headers:{cookie:cookieValue===null?'':`cyclingdata_oauth=${cookieValue}`},query:{state,code:'test-code',scope:'read,activity:read_all',...query}};
+ const req={method:'GET',headers:{host,cookie:cookieValue===null?'':`cyclingdata_oauth=${cookieValue}`},query:{state,code:'test-code',scope:'read,activity:read_all',...query}};
  const res={headers:{},setHeader(key,value){this.headers[key]=value;},redirect(status,url){this.status=status;this.url=url;}};
  await createCallback(deps)(req,res);
  return {res,calls,logs,result:new URL(res.url).searchParams.get('strava')};
@@ -44,3 +45,9 @@ console.log('OAuth success, comma/space scopes, missing and mismatched cookies, 
 
 assert.ok(stravaResultMessage('connected_limited').includes('without private-activity access'));
 console.log('Limited activity scopes succeed and returned token scopes are respected.');
+
+const trainingState=providerStateHash(trainingOrigin,state);
+const switched=await run({host:'train.nanisummit.app',cookieValue:trainingState});
+assert.equal(new URL(switched.res.url).origin,trainingOrigin);
+assert.equal(switched.result,'connected');
+assert.equal((await run({cookieValue:trainingState})).result,'state_mismatch');

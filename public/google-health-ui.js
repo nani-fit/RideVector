@@ -1,9 +1,10 @@
+import {openProviderSetup} from './provider-setup.js';
 import {renderGoogleHealthOverview} from './google-health-overview.js';
 
 export const googleHealthResultMessage=result=>({
  connected:'Google Health connected. Choose Import recent workouts in Connections.',
  denied:'Google Health permission was declined. Confirm this Google account is on the pilot test-user list.',
- not_invited:'Your RideVector account is no longer invited to this pilot.',
+ not_invited:'Your TrainingVector account is no longer invited to this pilot.',
  expired:'This Google Health sign-in expired. Start again in Connections.',
  permission:'Allow read access to Google Health activity and fitness to import workouts.',
  different:'Choose the same Google Health account, or disconnect and remove its imports before switching.',
@@ -85,7 +86,7 @@ export function createGoogleHealthUI({getClient,getUser,loadRides,busy,getHistor
   const button=find(action);
   button.onclick=()=>busy(button,async()=>{
    const owner=getUser()?.id;
-   if(!owner)return;
+   if(!owner||(action==='start'&&openProviderSetup()))return;
    if(action==='disconnect'&&!confirm('Disconnect Google Health and delete workouts imported from it?'))return;
    const currentAction=++actionRevision;
    try{

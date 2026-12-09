@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "RideVector",
-  "short_name": "RideVector",
-  "description": "Your rides, your rhythm. A private home for cycling, training, and your next start line.",
+  "name": "TrainingVector",
+  "short_name": "TrainingVector",
+  "description": "A private workspace for rides, runs, workouts, and training plans.",
   "lang": "en",
   "start_url": "/?source=homescreen",
   "scope": "/",

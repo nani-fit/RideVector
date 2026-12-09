@@ -73,7 +73,9 @@ export function createWorkouts({getClient,getUser,getRides,getHistoryStatus,need
     <details id="workout-log"><summary id="workout-log-label">Log workout</summary><form id="workout-form" class="workout-form"><label>Name<input name="name" required maxlength="160"></label><label>Sport<select name="sport">${Object.entries(sports).map(([key,value])=>`<option value="${key}">${value}</option>`).join('')}</select></label><label>Start time<input type="datetime-local" name="started_at" required></label><label>Duration (minutes)<input type="number" name="minutes" min="0.02" max="10080" step="any" required></label><label>Distance (km, optional)<input type="number" name="distance" min="0" max="10000" step="any"></label><label>Average heart rate (bpm, optional)<input type="number" name="heart_rate" min="0" max="300" step="any"></label><label>Calories (kcal, optional)<input type="number" name="calories" min="0" max="100000" step="any"></label><button class="primary">Save workout</button></form></details>
     <label class="workout-upload">Import FIT files (up to 20)<input id="workout-files" type="file" accept=".fit" multiple></label><p class="muted">Open a workout to see available routes and sensor charts. Reimport a FIT file to add details to an older import. Cycling recordings also appear in Ride.</p>`;
   const $=id=>panel.querySelector('#'+id);
-  document.getElementById('training-range').append(panel.querySelector('.range-toolbar'));
+  const rangeToolbar=panel.querySelector('.range-toolbar');
+  const periodButtons=rangeToolbar.querySelectorAll('[data-workout-range]');
+  document.getElementById('training-range').append(rangeToolbar);
   const dashboard=document.getElementById('training-dashboard');
   function render(){
     const all=trainingHistory(getRides(),workouts);
@@ -118,11 +120,11 @@ export function createWorkouts({getClient,getUser,getRides,getHistoryStatus,need
   });
   $('workout-sport').onchange=render;
   $('workout-all').onchange=render;
-  panel.querySelectorAll('[data-workout-range]').forEach(button=>{
+  periodButtons.forEach(button=>{
     button.onclick=()=>{
       period=button.dataset.workoutRange;
       $('workout-all').checked=false;
-      for(const tab of panel.querySelectorAll('[data-workout-range]'))tab.setAttribute('aria-pressed',String(tab===button));
+      for(const tab of periodButtons)tab.setAttribute('aria-pressed',String(tab===button));
       render();
     };
   });

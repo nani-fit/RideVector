@@ -1,13 +1,16 @@
 import {workoutNameButton,workoutDetailHTML,mountWorkoutRecordings} from './workout-details.js';
 import {cleanupRideMap,routeCoordinates} from './details.js';
 import {seriesPoints} from './telemetry.js';
-import {sports,validateWorkout,trainingHistory} from './workouts.js';
-import {parseFIT} from './fit.js';
+import {sports,validateWorkout,trainingHistory,workoutTotals} from './workouts.js';
+import {readRideFiles} from './imports.js';
+import {RANGE_OPTIONS,dashboardRange,inRange} from './ranges.js';
+import {miles} from './units.js';
 import {formatRidingTime} from './riding-time.js';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const label=sport=>sport==='cycling'?'Cycling':sports[sport];
-export function createWorkouts({getClient,getUser,getRides,needUser,notify,onChange=()=>{}}){
+export function createWorkouts({getClient,getUser,getRides,getHistoryStatus,needUser,notify,saveRides,openRide,onChange=()=>{}}){
   const panel=document.getElementById('workouts-panel');
+  let running=false,period='week';
   let workouts=[],owner=null,message='',selectedWorkout=null,recording={},recordingStatus='',detailRevision=0;
   const detail=document.getElementById('workout-detail'),dialog=document.getElementById('workout-detail-dialog');
   function refreshDetail(){
@@ -60,30 +63,102 @@ export function createWorkouts({getClient,getUser,getRides,needUser,notify,onCha
     if(selected)openDetails(selected,account);
   });
   dialog.addEventListener('close',()=>{if(!dialog.open){detailRevision++;cleanupRideMap();selectedWorkout=null;detail.innerHTML='';}});
-  panel.innerHTML=`<div class="card-head"><div><h2>All your training</h2><p>Rides, runs, strength, elliptical, and more.</p></div></div>
-    <p>Connect Strava or Wahoo in Connections, import Garmin and other exported FIT recordings here, or log a workout. Direct Garmin sync is not available yet.</p>
-    <div class="planner-controls"><label>Sport <select id="workout-sport"><option value="">All sports</option><option value="cycling">Cycling</option>${Object.entries(sports).map(([key,value])=>`<option value="${key}">${value}</option>`).join('')}</select></label><label>Period <select id="workout-period"><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="all">All history</option></select></label></div>
+  const sportOptions=Object.entries(sports).map(([key,value])=>`<option value="${key}">${esc(value)}</option>`).join('');
+  const rangeButtons=RANGE_OPTIONS.map(({key,label})=>`<button type="button" data-workout-range="${key}" aria-pressed="${key==='week'}">${esc(label)}</button>`).join('');
+  panel.innerHTML=`<div class="card-head"><div><h2 id="workout-heading">Activity history</h2><p id="workout-description">Your rides, runs, and other recorded workouts.</p></div><button type="button" class="secondary" id="workout-add-ride">Add a ride</button></div>
+    <div class="range-toolbar"><div class="range-tabs" role="group" aria-label="Workout time range">${rangeButtons}</div></div>
+    <div class="planner-controls"><label id="workout-sport-label">Sport <select id="workout-sport"><option value="">All sports</option><option value="cycling">Cycling</option>${sportOptions}</select></label><label><input id="workout-all" type="checkbox"> All history</label></div>
     <p id="workout-status" role="status" aria-live="polite"></p><div id="workout-summary"></div><div id="workout-list"></div>
-    <details><summary>Log a non-cycling workout</summary><form id="workout-form" class="workout-form"><label>Name<input name="name" required maxlength="160"></label><label>Sport<select name="sport">${Object.entries(sports).map(([key,value])=>`<option value="${key}">${value}</option>`).join('')}</select></label><label>Start time<input type="datetime-local" name="started_at" required></label><label>Duration (minutes)<input type="number" name="minutes" min="0.02" max="10080" step="any" required></label><label>Distance (km, optional)<input type="number" name="distance" min="0" max="10000" step="any"></label><label>Average heart rate (bpm, optional)<input type="number" name="heart_rate" min="0" max="300" step="any"></label><label>Calories (kcal, optional)<input type="number" name="calories" min="0" max="100000" step="any"></label><button class="primary">Save workout</button></form></details>
-    <label class="workout-upload">Import non-cycling FIT files (up to 20)<input id="workout-files" type="file" accept=".fit" multiple></label><p class="muted">Open a workout to see available routes and sensor charts. Reimport a FIT file to add details to an older import. Cycling files use Add a ride.</p>`;
+    <details id="workout-log"><summary id="workout-log-label">Log workout</summary><form id="workout-form" class="workout-form"><label>Name<input name="name" required maxlength="160"></label><label>Sport<select name="sport">${Object.entries(sports).map(([key,value])=>`<option value="${key}">${value}</option>`).join('')}</select></label><label>Start time<input type="datetime-local" name="started_at" required></label><label>Duration (minutes)<input type="number" name="minutes" min="0.02" max="10080" step="any" required></label><label>Distance (km, optional)<input type="number" name="distance" min="0" max="10000" step="any"></label><label>Average heart rate (bpm, optional)<input type="number" name="heart_rate" min="0" max="300" step="any"></label><label>Calories (kcal, optional)<input type="number" name="calories" min="0" max="100000" step="any"></label><button class="primary">Save workout</button></form></details>
+    <label class="workout-upload">Import FIT files (up to 20)<input id="workout-files" type="file" accept=".fit" multiple></label><p class="muted">Open a workout to see available routes and sensor charts. Reimport a FIT file to add details to an older import. Cycling recordings also appear in Ride.</p>`;
   const $=id=>panel.querySelector('#'+id);
   function render(){
-    const now=new Date(),start=new Date(now);start.setHours(0,0,0,0);start.setDate(start.getDate()-Number($('workout-period').value)+1);const end=new Date(now);end.setHours(24,0,0,0);
-    const rows=trainingHistory(getRides(),workouts).filter(w=>(!$('workout-sport').value||w.sport===$('workout-sport').value)&&($('workout-period').value==='all'||new Date(w.started_at)>=start&&new Date(w.started_at)<end));
-    $('workout-status').textContent=message||(!getUser()?'Sign in to save and import your training.':'');
-    $('workout-summary').textContent=`${rows.length} workouts · ${formatRidingTime(rows.reduce((n,w)=>n+Number(w.duration_s),0))} recorded time`;
-    $('workout-list').innerHTML=rows.length?`<div class="scroll-table"><table class="ride-table"><thead><tr><th>WORKOUT</th><th>TIME</th><th>DISTANCE</th><th>HEART RATE</th><th>CALORIES</th><th>SOURCE</th><th></th></tr></thead><tbody>${rows.map(w=>`<tr><td>${workoutNameButton(w)}<small class="workout-meta">${esc(label(w.sport))} · ${esc(new Date(w.started_at).toLocaleString())}</small></td><td>${esc(formatRidingTime(w.duration_s))}</td><td>${w.distance_m==null?'—':esc((w.distance_m/1000).toLocaleString(undefined,{maximumFractionDigits:2}))+' km'}</td><td>${w.average_hr==null?'—':esc(w.average_hr)+' bpm'}</td><td>${w.calories==null?'—':esc(w.calories)+' kcal'}</td><td>${esc(w.source)}${w._copies?.length>1?' · '+w._copies.length+' copies':''}</td><td>${w.sport==='cycling'?`<button class="text-button" data-ride="${esc(w.id)}">Details</button>`:getUser()?`<button class="text-button" data-delete-workout="${esc(w.id)}">Remove source</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty-state">No workouts in this selection. Import recordings or log your next session.</p>';
+    const range=dashboardRange(period);
+    const sport=running?'running':$('workout-sport').value;
+    const all=trainingHistory(getRides(),workouts);
+    const dated=$('workout-all').checked?all:inRange(all,range.start,range.end);
+    const rows=sport?dated.filter(row=>row.sport===sport):dated;
+    const problem=getHistoryStatus()||message;
+    const status=problem||(!getUser()?'Sign in to save and import your training.':'');
+    $('workout-status').textContent=status;
+    if(getUser()&&problem){
+      $('workout-summary').textContent='';
+      $('workout-list').replaceChildren();
+      return;
+    }
+    const totals=workoutTotals(rows);
+    const distance=miles(totals.distance);
+    const pace=distance?Math.round(totals.pacedDuration/distance):null;
+    const summary=[rows.length+' '+(running?'runs':'workouts'),formatRidingTime(totals.duration)+' recorded time'];
+    if(running&&distance){
+      summary.push(distance.toLocaleString(undefined,{maximumFractionDigits:2})+' mi',
+        Math.floor(pace/60)+':'+String(pace%60).padStart(2,'0')+' /mi average pace');
+    }
+    $('workout-summary').textContent=summary.join(' · ');
+    $('workout-list').innerHTML=rows.length?`<div class="scroll-table"><table class="ride-table"><thead><tr><th>WORKOUT</th><th>TIME</th><th>DISTANCE</th><th>HEART RATE</th><th>CALORIES</th><th>SOURCE</th><th></th></tr></thead><tbody>${rows.map(w=>`<tr><td>${workoutNameButton(w)}<small class="workout-meta">${esc(label(w.sport))} · ${esc(new Date(w.started_at).toLocaleString())}</small></td><td>${esc(formatRidingTime(w.duration_s))}</td><td>${w.distance_m==null?'—':esc(miles(w.distance_m).toLocaleString(undefined,{maximumFractionDigits:2}))+' mi'}</td><td>${w.average_hr==null?'—':esc(w.average_hr)+' bpm'}</td><td>${w.calories==null?'—':esc(w.calories)+' kcal'}</td><td>${esc(w.source)}${w._copies?.length>1?' · '+w._copies.length+' copies':''}</td><td>${w.sport==='cycling'?`<button class="text-button" data-ride="${esc(w.id)}">Details</button>`:getUser()?`<button class="text-button" data-delete-workout="${esc(w.id)}">Remove source</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty-state">No workouts in this selection. Import recordings or log your next session.</p>';
   }
   function reset(){dialog.close();selectedWorkout=null;detail.innerHTML='';workouts=[];owner=null;message='';$('workout-form').reset();$('workout-files').value='';render();onChange();}
   async function load(){const account=getUser()?.id;if(!account){reset();return;}owner=account;try{const all=[];for(let offset=0;;offset+=500){const {data,error}=await getClient().from('training_workouts').select('id,name,sport,started_at,duration_s,distance_m,average_hr,calories,source,source_id').order('started_at',{ascending:false}).order('id',{ascending:false}).range(offset,offset+499);if(error)throw error;if(getUser()?.id!==account||owner!==account)return;all.push(...data);if(data.length<500)break;}workouts=all;message='';}catch{if(getUser()?.id===account&&owner===account)message='Workout history could not load. Please try again later.';}if(getUser()?.id===account&&owner===account){render();refreshDetail();onChange();}}
-  async function save(rows){const account=getUser()?.id;if(!account)throw Error('Sign in to save workouts.');const body=rows.map(({_sessionIndex,...w})=>({...validateWorkout(w),user_id:account}));for(let offset=0;offset<body.length;offset+=5){
+  async function save(rows,{refresh=true}={}){const account=getUser()?.id;if(!account)throw Error('Sign in to save workouts.');const body=rows.map(({_sessionIndex,...w})=>({...validateWorkout(w),user_id:account}));for(let offset=0;offset<body.length;offset+=5){
       if(getUser()?.id!==account)throw Error('Your account changed. Please retry.');
       const {error}=await getClient().from('training_workouts').upsert(body.slice(offset,offset+5),{onConflict:'user_id,source,source_id',ignoreDuplicates:body[0].source!=='fit'});
       if(error)throw Error('Could not save workouts. Please try again later.');
-    }if(getUser()?.id!==account)return;await load();notify(rows.length+' workouts saved or already imported.');}
-  $('workout-sport').onchange=render;$('workout-period').onchange=render;
-  $('workout-form').onsubmit=async event=>{event.preventDefault();if(!needUser())return;const button=event.target.querySelector('button');button.disabled=true;try{const values=Object.fromEntries(new FormData(event.target)),optional=v=>v===''?null:Number(v);await save([{name:values.name,sport:values.sport,started_at:new Date(values.started_at).toISOString(),duration_s:Number(values.minutes)*60,distance_m:values.distance===''?null:Number(values.distance)*1000,average_hr:optional(values.heart_rate),calories:optional(values.calories),source:'manual',source_id:crypto.randomUUID()}]);event.target.reset();}catch(e){notify(e.message,true);}finally{button.disabled=false;}};
-  $('workout-files').onchange=async event=>{if(!needUser()){event.target.value='';return;}const account=getUser().id,files=Array.from(event.target.files);event.target.disabled=true;try{if(files.length>20||files.reduce((n,f)=>n+f.size,0)>50*1024*1024)throw Error('Import up to 20 FIT files, totaling less than 50 MB.');for(const file of files){const buffer=await file.arrayBuffer(),rows=parseFIT(buffer,file.name,{training:true}),hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',buffer)),n=>n.toString(16).padStart(2,'0')).join('');if(getUser()?.id!==account)throw Error('Your account changed. Please retry.');await save(rows.map(w=>({...w,source_id:hash+':'+w._sessionIndex})));}notify('FIT training import finished.');}catch(e){notify(e.message+' Previously saved files are safe to retry.',true);}finally{event.target.disabled=false;event.target.value='';}};
+    }if(getUser()?.id!==account)return;if(refresh){await load();notify(rows.length+' workouts saved or already imported.');}}
+  function setMode(mode){
+    running=mode==='run';
+    $('workout-heading').textContent=running?'Run history':'Activity history';
+    $('workout-description').textContent=running?'Distance, time, and pace from your recorded runs.':'Your rides, runs, and other recorded workouts.';
+    $('workout-add-ride').hidden=running;
+    $('workout-sport-label').hidden=running;
+    $('workout-log-label').textContent=running?'Log a run':'Log workout';
+    if(running)$('workout-form').elements.sport.value='running';
+    $('workout-form').elements.sport.closest('label').hidden=running;
+    render();
+  }
+  $('workout-add-ride').onclick=openRide;
+  $('workout-log').addEventListener('toggle',()=>{
+    const start=$('workout-form').elements.started_at;
+    if(!$('workout-log').open||start.value)return;
+    const now=new Date();
+    start.value=new Date(+now-now.getTimezoneOffset()*60000).toISOString().slice(0,16);
+  });
+  $('workout-sport').onchange=render;
+  $('workout-all').onchange=render;
+  panel.querySelectorAll('[data-workout-range]').forEach(button=>{
+    button.onclick=()=>{
+      period=button.dataset.workoutRange;
+      $('workout-all').checked=false;
+      for(const tab of panel.querySelectorAll('[data-workout-range]'))tab.setAttribute('aria-pressed',String(tab===button));
+      render();
+    };
+  });
+  $('workout-form').onsubmit=async event=>{event.preventDefault();if(!needUser())return;const button=event.target.querySelector('button');button.disabled=true;try{const values=Object.fromEntries(new FormData(event.target)),optional=v=>v===''?null:Number(v);await save([{name:values.name,sport:values.sport,started_at:new Date(values.started_at).toISOString(),duration_s:Number(values.minutes)*60,distance_m:values.distance===''?null:Number(values.distance)*1000,average_hr:optional(values.heart_rate),calories:optional(values.calories),source:'manual',source_id:crypto.randomUUID()}]);event.target.reset();$('workout-log').open=false;}catch(e){notify(e.message,true);}finally{button.disabled=false;}};
+  $('workout-files').onchange=async event=>{
+    const input=event.target;
+    if(!needUser()){input.value='';return;}
+    const account=getUser().id;
+    const files=Array.from(input.files);
+    if(!files.length)return;
+    input.disabled=true;
+    try{
+      if(files.length>20)throw Error('Choose up to 20 FIT files at a time.');
+      const {items,workouts,failures}=await readRideFiles(files,undefined,{allSports:true});
+      if(getUser()?.id!==account)throw Error('Your account changed. Please retry.');
+      if(workouts.length)await save(workouts,{refresh:false});
+      if(getUser()?.id!==account)return;
+      if(items.length)await saveRides(items);
+      else if(workouts.length)await load();
+      if(getUser()?.id!==account)return;
+      const count=items.length+workouts.length;
+      const status=count?count+' FIT sessions saved or already imported.':'No FIT sessions were imported.';
+      notify(status+(failures.length?' '+failures.map(file=>file.name+': '+file.message).join(' · '):''),Boolean(failures.length));
+    }catch(error){
+      if(getUser()?.id===account){
+        await load();
+        notify(error.message+' Previously saved files are safe to retry.',true);
+      }
+    }finally{input.disabled=false;input.value='';}
+  };
   panel.addEventListener('click',async event=>{const button=event.target.closest('[data-delete-workout]');if(!button||!needUser()||!confirm('Remove this workout source copy? Other source recordings will stay.'))return;button.disabled=true;try{const {error}=await getClient().from('training_workouts').delete().eq('user_id',getUser().id).eq('id',button.dataset.deleteWorkout);if(error)throw error;await load();}catch(e){notify(e.message,true);button.disabled=false;}});
-  return {render,load,reset,getWorkouts:()=>workouts,getStatus:()=>message};
+  return {render,load,reset,setMode,getWorkouts:()=>workouts,getStatus:()=>message};
 }

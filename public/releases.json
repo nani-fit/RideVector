@@ -1,5 +1,25 @@
 [
   {
+    "id": "ride-run-activity-beta",
+    "date": "2026-12-09",
+    "title": "Ride, Run, and Activity in one account",
+    "summary": "Three views of the same workout history on RideVector.",
+    "area": "Training",
+    "visual": "journal",
+    "changes": [
+      {
+        "type": "new",
+        "title": "Run and Activity tabs",
+        "text": "Run shows running time, distance, and pace. Activity brings rides, runs, and other sessions together. Both tabs use the same five time periods as Ride."
+      },
+      {
+        "type": "improved",
+        "title": "Log workouts or import FIT files",
+        "text": "Log a run or other workout, or drop a FIT recording into Activity. Cycling and non-cycling sessions appear in the matching views under the same account. No Strava connection is required to log or upload."
+      }
+    ]
+  },
+  {
     "id": "activityvector-shared-sign-in",
     "date": "2026-12-07",
     "title": "Use your RideVector account on ActivityVector",

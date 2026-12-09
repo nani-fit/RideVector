@@ -20,3 +20,14 @@ export function trainingHistory(rides,workouts){
   }
   return output.sort((a,b)=>Date.parse(b.started_at)-Date.parse(a.started_at));
 }
+
+export function workoutTotals(rows){
+  return rows.reduce((totals,row)=>{
+    totals.duration+=Number(row.duration_s)||0;
+    if(row.distance_m>0){
+      totals.distance+=Number(row.distance_m);
+      totals.pacedDuration+=Number(row.duration_s)||0;
+    }
+    return totals;
+  },{duration:0,distance:0,pacedDuration:0});
+}

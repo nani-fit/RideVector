@@ -2,15 +2,24 @@
   {
     "id": "ride-run-activity-beta",
     "date": "2026-12-09",
-    "title": "TrainingVector brings Ride, Run, and Activity together",
-    "summary": "Ride, Run, and Activity share one dashboard at train.nanisummit.app.",
+    "title": "TrainingVector is live at train.nanisummit.app",
+    "summary": "Ride, Run, and Activity share one public TrainingVector dashboard.",
     "area": "Training",
     "visual": "journal",
+    "daily": {
+      "title": "TrainingVector is public",
+      "summary": "Open train.nanisummit.app for Ride, Run, and Activity in one account."
+    },
     "changes": [
       {
         "type": "improved",
-        "title": "Provider sign-in address",
-        "text": "TrainingVector can keep the sign-in on train.nanisummit.app once that provider has registered the new address. Providers still using the previous address continue to work, and the change does not require you to reconnect an existing account."
+        "title": "Public TrainingVector host",
+        "text": "Use https://train.nanisummit.app for the shared Ride, Run, and Activity dashboard. ridevector.app and ride.nanisummit.app stay available. Existing workout history and connected accounts stay with you."
+      },
+      {
+        "type": "improved",
+        "title": "WHOOP, Wahoo, and Strava on train",
+        "text": "New WHOOP, Wahoo, and Strava Connections start and return on train.nanisummit.app. You do not need to reconnect an existing WHOOP or Wahoo account just to keep loading or importing. Google Health and Google Calendar keep their previous connection address for now."
       },
       {
         "type": "improved",

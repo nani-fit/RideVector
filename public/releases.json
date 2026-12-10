@@ -1,5 +1,20 @@
 [
   {
+    "id": "windows-install-guide",
+    "date": "2026-12-10",
+    "title": "Install TrainingVector on Windows",
+    "summary": "The public install guide now shows how to install the app on Windows and pin it to the taskbar.",
+    "area": "App",
+    "visual": "install",
+    "changes": [
+      {
+        "type": "improved",
+        "title": "Windows install and taskbar steps",
+        "text": "Choose Windows on the install guide for Microsoft Edge and Google Chrome steps. Once installed, pin TrainingVector to the Windows taskbar to open it in its own window."
+      }
+    ]
+  },
+  {
     "id": "ride-run-activity-beta",
     "date": "2026-12-09",
     "title": "TrainingVector is live at train.nanisummit.app",

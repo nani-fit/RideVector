@@ -1,5 +1,24 @@
 [
   {
+    "id": "trainingvector-feedback",
+    "date": "2026-12-10",
+    "title": "Report a bug or share feedback",
+    "summary": "Reach TrainingVector support from the dashboard or the install guide.",
+    "area": "App",
+    "visual": "journal",
+    "daily": {
+      "title": "Windows installation and feedback",
+      "summary": "Pin TrainingVector to the Windows taskbar or send a bug report or feedback from the dashboard and install guide."
+    },
+    "changes": [
+      {
+        "type": "new",
+        "title": "Bug reporting and feedback",
+        "text": "Choose Report a bug or send feedback on the shared dashboard or open Feedback in the install guide. The links open an email draft with prompts for bug details or feature ideas."
+      }
+    ]
+  },
+  {
     "id": "windows-install-guide",
     "date": "2026-12-10",
     "title": "Install TrainingVector on Windows",

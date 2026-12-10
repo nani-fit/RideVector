@@ -23,6 +23,11 @@
       },
       {
         "type": "improved",
+        "title": "Home Screen name and icon",
+        "text": "Installed TrainingVector uses the TrainingVector name and brand mark on Android and iPhone. If an older RideVector Home Screen shortcut is still on your device, remove it and install again from train.nanisummit.app/install."
+      },
+      {
+        "type": "improved",
         "title": "A shared dashboard on all three tabs",
         "text": "Choose Ride, Run, or Activity with the same calendar, coach, races, records, and imports within reach. If you have connected WHOOP or Google Health, its dashboard card follows you between tabs. The dashboard keeps your workout history, sport-specific summaries, and cycling metrics available under one TrainingVector account."
       },

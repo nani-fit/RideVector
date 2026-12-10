@@ -1,10 +1,10 @@
 // Build injects a content-based cache name and a fixed public-asset allowlist.
-const CACHE="ridevector-public-431a8a080bbc0bba";
+const CACHE="trainingvector-public-da76f9989eb4f7aa";
 const PUBLIC_ASSETS=["/offline.html","/install.html","/privacy.html","/terms.html","/releases.html","/releases.json","/style.css","/pwa.css","/releases.css","/theme.js","/domain.js","/pwa.js","/install-prompt.js","/releases.js","/release-utils.js","/release-playground.js","/imports.js","/rides.js","/fit.js","/workouts.js","/telemetry.js","/duplicates.js","/units.js","/ranges.js","/vendor/fit-file-parser-6.2.7/parser.js","/icon.svg","/icons/icon-180.png","/icons/icon-192.png","/icons/icon-512.png","/manifest.webmanifest","/sample-rides.csv","/images/release-road.jpg"];
 const publicPaths=new Set(PUBLIC_ASSETS);
 const pageAliases={'/install':'/install.html','/releases':'/releases.html','/privacy':'/privacy.html','/terms':'/terms.html'};
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(PUBLIC_ASSETS))));
-self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('ridevector-public-')&&key!==CACHE).map(key=>caches.delete(key))))));
+self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>(key.startsWith('trainingvector-public-')||key.startsWith('ridevector-public-'))&&key!==CACHE).map(key=>caches.delete(key))))));
 // Updates activate only after a user explicitly chooses Reload in the app.
 self.addEventListener('message',event=>{if(event.data?.type==='ACTIVATE_UPDATE')self.skipWaiting();});
 self.addEventListener('fetch',event=>{

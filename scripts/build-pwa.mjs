@@ -8,7 +8,7 @@ export const offlineAssets=['/offline.html','/install.html','/privacy.html','/te
 const hash=createHash('sha256');
 for(const path of walk(root).filter(path=>path!=='sw.js').sort()){hash.update(path);hash.update(fs.readFileSync(new URL(path,root)));}
 const template=fs.readFileSync(new URL('../lib/pwa-worker.js',import.meta.url),'utf8');hash.update(template);
-const version=hash.digest('hex').slice(0,16),output=template.replace('__CACHE_NAME__',JSON.stringify('ridevector-public-'+version)).replace('__PUBLIC_ASSETS__',JSON.stringify(offlineAssets));
+const version=hash.digest('hex').slice(0,16),output=template.replace('__CACHE_NAME__',JSON.stringify('trainingvector-public-'+version)).replace('__PUBLIC_ASSETS__',JSON.stringify(offlineAssets));
 const target=new URL('sw.js',root);
 if(process.argv.includes('--check')){if(!fs.existsSync(target)||fs.readFileSync(target,'utf8')!==output)throw Error('Service worker is stale. Run node scripts/build-pwa.mjs.');console.log('Service worker and public cache version verified.');}
 else{fs.writeFileSync(target,output);console.log('Built public offline cache '+version+'.');}

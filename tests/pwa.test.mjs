@@ -8,14 +8,18 @@ function harness(){
  const values=new Map(['/offline.html','/install.html','/releases.html','/privacy.html','/terms.html','/style.css'].map(path=>[path,new Response(path)]));
  const cache={addAll:async paths=>writes.push(...paths),match:async path=>{reads.push(path);return values.get(path)?.clone();}};
  const self={location:{origin:'https://ridevector.app'},addEventListener:(name,fn)=>handlers[name]=fn,skipWaiting:()=>activated++};
- const context={self,URL,Response,caches:{open:async()=>cache,keys:async()=>['ridevector-public-old','unrelated-cache'],delete:async key=>removed.push(key)},fetch:async request=>{if(!network)throw Error('Offline');return new Response('network:'+request.url);}};
+ const context={self,URL,Response,caches:{open:async()=>cache,keys:async()=>['trainingvector-public-old','ridevector-public-old','unrelated-cache'],delete:async key=>removed.push(key)},fetch:async request=>{if(!network)throw Error('Offline');return new Response('network:'+request.url);}};
  vm.runInNewContext(worker,context);
  async function request(path,{method='GET',authorization=false,navigate=false}={}){let response=null;const req={url:path.startsWith('http')?path:'https://ridevector.app'+path,method,headers:new Headers(authorization?{Authorization:'Bearer synthetic'}:{}),mode:navigate?'navigate':'cors'};handlers.fetch({request:req,respondWith:value=>response=Promise.resolve(value)});return response?await response:null;}
  return {handlers,reads,writes,removed,request,offline:()=>network=false,activated:()=>activated};
 }
 test('manifest identity, opaque icons, and public offline assets are ready',async()=>{
- const manifest=JSON.parse(fs.readFileSync(new URL('manifest.webmanifest',root)));assert.equal(manifest.display,'standalone');assert.equal(manifest.scope,'/');assert.equal(manifest.id,'/');assert.ok(manifest.icons.some(i=>i.purpose==='maskable'));
+ const manifest=JSON.parse(fs.readFileSync(new URL('manifest.webmanifest',root)));assert.equal(manifest.display,'standalone');assert.equal(manifest.scope,'/');assert.equal(manifest.id,'/');
+ assert.equal(manifest.name,'TrainingVector');assert.equal(manifest.short_name,'TrainingVector');
+ assert.ok(manifest.icons.some(i=>i.purpose==='maskable'));
  for(const size of [180,192,512]){const png=fs.readFileSync(new URL('icons/icon-'+size+'.png',root));assert.equal(png.readUInt32BE(16),size);assert.equal(png.readUInt32BE(20),size);}
+ const pages=['index.html','install.html','offline.html','privacy.html','terms.html','releases.html'];
+ for(const page of pages){const html=fs.readFileSync(new URL(page,root),'utf8');assert.match(html,/apple-mobile-web-app-title" content="TrainingVector"/);assert.match(html,/application-name" content="TrainingVector"/);}
  const h=harness();let installing;h.handlers.install({waitUntil:promise=>installing=promise});await installing;
  assert.ok(h.writes.includes('/offline.html'));assert.ok(h.writes.includes('/releases.html'));assert.ok(h.writes.includes('/terms.html'));assert.ok(!h.writes.includes('/'));assert.ok(!h.writes.includes('/index.html'));assert.ok(!h.writes.some(p=>p.startsWith('/api/')||p.includes('supabase')));
  for(const path of h.writes)assert.ok(fs.existsSync(new URL(path.slice(1),root)),path+' missing');
@@ -39,7 +43,7 @@ test('offline dashboard uses a public fallback; public guides work; queries are 
 test('online navigation stays live and only explicit update messages activate a new build',async()=>{
  const h=harness();assert.equal(await (await h.request('/#rides',{navigate:true})).text(),'network:https://ridevector.app/#rides');assert.equal(h.writes.length,0);
  h.handlers.message({data:{type:'UNKNOWN'}});assert.equal(h.activated(),0);h.handlers.message({data:{type:'ACTIVATE_UPDATE'}});assert.equal(h.activated(),1);
- let activating;h.handlers.activate({waitUntil:value=>activating=value});await activating;assert.deepEqual(h.removed,['ridevector-public-old']);
+ let activating;h.handlers.activate({waitUntil:value=>activating=value});await activating;assert.deepEqual(h.removed,['trainingvector-public-old','ridevector-public-old']);
 });
 
 function installHarness(standalone=false){

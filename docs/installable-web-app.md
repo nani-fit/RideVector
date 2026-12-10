@@ -12,7 +12,7 @@ Already-open dashboard content stays in page memory when a connection drops. An 
 
 ## Updates
 
-New workers wait. `pwa.js` offers Reload & update or Later. Reload is blocked while a dialog, disabled file input, or tracked dashboard task is active, and when offline. No tab automatically reloads because another tab activates an update. Only the tab explicitly choosing an idle reload refreshes after activation. The worker deletes only older caches with the RideVector public-cache prefix. Changing a public asset changes the worker hash, including account code changes even though account code is not precached.
+New workers wait. `pwa.js` offers Reload & update or Later. Reload is blocked while a dialog, disabled file input, or tracked dashboard task is active, and when offline. No tab automatically reloads because another tab activates an update. Only the tab explicitly choosing an idle reload refreshes after activation. The worker deletes older caches with the TrainingVector public-cache prefix, and also clears leftover RideVector public-cache names. Changing a public asset changes the worker hash, including account code changes even though account code is not precached. The Home Screen name is TrainingVector; install from `train.nanisummit.app/install` after removing any older RideVector shortcut.
 
 ## Validation
 

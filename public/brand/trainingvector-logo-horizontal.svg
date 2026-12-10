@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 180" role="img" aria-label="TrainingVector">
+  <rect width="720" height="180" fill="#f5f6f0"/>
+  <g transform="translate(36 26)">
+    <rect width="128" height="128" rx="32" fill="#244b3c"/>
+    <path d="M34 92 90 36M44 36h46v46" fill="none" stroke="#d3ee93" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="196" y="112" font-family="Avenir Next, Segoe UI, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="64" font-weight="700" fill="#244b3c">Training<tspan fill="#5f7a4d">Vector</tspan></text>
+</svg>

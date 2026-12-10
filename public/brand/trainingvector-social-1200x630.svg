@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-label="TrainingVector">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1a3329"/>
+      <stop offset="100%" stop-color="#244b3c"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <circle cx="980" cy="80" r="220" fill="#d3ee93" opacity="0.08"/>
+  <circle cx="120" cy="560" r="180" fill="#d3ee93" opacity="0.06"/>
+  <g transform="translate(120 175)">
+    <rect width="220" height="220" rx="52" fill="#13241d"/>
+    <path d="M58 162 156 64M76 64h80v80" fill="none" stroke="#d3ee93" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="390" y="290" font-family="Avenir Next, Segoe UI, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="84" font-weight="700" fill="#f5f6f0">TrainingVector</text>
+  <text x="390" y="360" font-family="Avenir Next, Segoe UI, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="34" font-weight="500" fill="#d3ee93">Ride · Run · Activity</text>
+</svg>

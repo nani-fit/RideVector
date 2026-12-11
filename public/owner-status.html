@@ -46,8 +46,9 @@
       </section>
       <section aria-labelledby="status-providers-heading">
         <h2 id="status-providers-heading">Providers</h2>
-        <p>Shows app configuration and whether your account has a saved connection. Live sync is checked separately in TrainingVector.</p>
-        <ul id="status-providers"></ul>
+        <p>Shows the last successful sync and the last 7 days of recorded attempts. This page reads history. Open <a href="https://train.nanisummit.app/#connections">TrainingVector Connections</a> to run a sync.</p>
+        <div id="status-providers" class="provider-grid"></div>
+        <p class="status-note">History starts with this release. Earlier successful imports and calendar syncs appear where TrainingVector already recorded them. Strava history covers manual imports. WHOOP history covers on-demand data reads.</p>
       </section>
       <section aria-labelledby="status-deployment-heading">
         <h2 id="status-deployment-heading">Current deployment</h2>

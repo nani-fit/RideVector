@@ -69,3 +69,28 @@
 .owner-status li + li {
   margin-top: .5rem;
 }
+
+.owner-status .provider-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+  gap: .9rem;
+  margin-block: 1rem;
+}
+.owner-status .provider-status-card {
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: .6rem;
+}
+.owner-status .status-note {
+  font-size: .875rem;
+}
+.owner-status .provider-sync-error {
+  font-weight: 700;
+}
+.owner-status .provider-status-card details {
+  margin-top: .75rem;
+}
+.owner-status .provider-status-card summary {
+  cursor: pointer;
+  font-weight: 700;
+}

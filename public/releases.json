@@ -20,6 +20,11 @@
         "type": "new",
         "title": "Private operations dashboard",
         "text": "The site owner can check aggregate account counts, feature checks, saved provider connections, and the current deployment from a private dashboard. The status hostname opens directly to the existing TrainingVector sign-in."
+      },
+      {
+        "type": "improved",
+        "title": "Provider sync history in private status",
+        "text": "The private owner dashboard shows each provider’s last successful sync, recent errors, and individual attempts with their duration and result."
       }
     ]
   },

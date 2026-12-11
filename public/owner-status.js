@@ -17,6 +17,77 @@ function renderList(list, values) {
   }));
 }
 
+const outcomeLabels = {success: 'Succeeded', partial: 'Partial', error: 'Failed'};
+const reasonLabels = {
+  authorization: 'Authorization rejected',
+  busy: 'Connection busy or unavailable',
+  rate_limit: 'Rate limit reached',
+  timeout: 'Request timed out',
+  unavailable: 'Provider or storage unavailable',
+  request_failed: 'Sync request failed',
+  incomplete: 'Some data remains to be synced',
+};
+const dateLabel = value => value ? new Date(value).toLocaleString() : 'No successful sync recorded';
+
+function attemptDetail(provider, attempt) {
+  const labels = [];
+  if (Number.isInteger(attempt.items)) {
+    const units = provider === 'WHOOP' ? 'sections loaded' :
+      provider === 'Google Calendar' ? 'calendar changes written' : 'workouts saved or updated';
+    labels.push(attempt.items.toLocaleString() + ' ' + units);
+  }
+  if (Number.isInteger(attempt.durationMs)) {
+    labels.push(attempt.durationMs < 1000 ? attempt.durationMs + ' ms' : (attempt.durationMs / 1000).toFixed(1) + ' s');
+  }
+  if (attempt.reason) labels.push(reasonLabels[attempt.reason] || 'Sync did not complete');
+  return labels.join(' · ');
+}
+
+function renderProviders(providers) {
+  const list = element('providers');
+  const openCards = new Set([...list.querySelectorAll('details[open]')].map(details => details.dataset.provider));
+  list.replaceChildren(...providers.map(provider => {
+    const card = document.createElement('article');
+    card.className = 'provider-status-card';
+    const heading = document.createElement('h3');
+    heading.textContent = provider.name;
+    const connection = document.createElement('p');
+    connection.className = 'status-note';
+    connection.textContent = (provider.configured ? 'Configured' : 'Configuration missing') +
+      ' · ' + (provider.connected ? 'Connected to your account' : 'No saved connection');
+    const sync = provider.sync;
+    const lastSuccess = document.createElement('p');
+    const timestamp = document.createElement('strong');
+    timestamp.textContent = dateLabel(sync?.lastSuccess);
+    lastSuccess.append('Last successful sync ', timestamp);
+    card.append(heading, connection, lastSuccess);
+
+    const latest = document.createElement('p');
+    latest.textContent = sync?.lastError
+      ? 'Latest error · ' + (reasonLabels[sync.lastError.reason] || 'Sync request failed') + ' · ' + dateLabel(sync.lastError.at)
+      : 'No sync errors recorded in the last 7 days';
+    if (sync?.lastError) latest.className = 'provider-sync-error';
+    card.append(latest);
+
+    if (sync?.attempts?.length) {
+      const details = document.createElement('details');
+      details.dataset.provider = provider.name;
+      details.open = openCards.has(provider.name);
+      const summary = document.createElement('summary');
+      summary.textContent = 'Recent attempts · ' + sync.weeklyRuns + ' total, ' +
+        sync.weeklyErrors + ' failed, ' + sync.weeklyPartial + ' partial';
+      const attempts = document.createElement('ul');
+      renderList(attempts, sync.attempts.map(attempt => ({
+        name: outcomeLabels[attempt.outcome] + ' · ' + dateLabel(attempt.at),
+        detail: attemptDetail(provider.name, attempt),
+      })));
+      details.append(summary, attempts);
+      card.append(details);
+    }
+    return card;
+  }));
+}
+
 function render(data) {
   element('total').textContent = data.users.total.toLocaleString();
   element('new').textContent = data.users.newSignups.toLocaleString();
@@ -24,11 +95,7 @@ function render(data) {
     name: feature.name,
     detail: (feature.passed ? 'Passed' : 'Failed') + ' · ' + feature.scope,
   })));
-  renderList(element('providers'), data.providers.map(provider => ({
-    name: provider.name,
-    detail: (provider.configured ? 'Configured' : 'Configuration missing') +
-      ' · ' + (provider.connected ? 'Connected to your account' : 'No saved connection'),
-  })));
+  renderProviders(data.providers);
   const {message: title, commit, id} = data.deployment;
   element('deployment').textContent = [title, commit?.slice(0, 8), id].filter(Boolean).join(' · ')
     || 'Deployment metadata unavailable';

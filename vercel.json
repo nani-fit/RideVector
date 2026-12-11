@@ -4,6 +4,16 @@
   "outputDirectory": "public",
   "rewrites": [
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "status\\.nanisummit\\.app"
+        }
+      ],
+      "destination": "/owner-status.html"
+    },
+    {
       "source": "/api/whoop/:whoopAction",
       "destination": "/api/wahoo/whoop?whoopAction=:whoopAction"
     },
@@ -88,6 +98,38 @@
           "value": "no-referrer"
         }
       ]
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "status\\.nanisummit\\.app"
+        }
+      ],
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/owner-status.html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     }
   ],
   "functions": {
@@ -102,6 +144,10 @@
     },
     "api/google-calendar/*.mjs": {
       "maxDuration": 60
+    },
+    "api/owner-status.mjs": {
+      "maxDuration": 25,
+      "includeFiles": "tests/fixtures/qa-sensors.fit"
     }
   }
 }

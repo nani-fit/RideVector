@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#244b3c">
+  <title>TrainingVector Status</title>
+  <link rel="icon" href="/icon.svg">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/owner-status.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.102.0/dist/umd/supabase.js"></script>
+  <script type="module" src="/owner-status.js"></script>
+</head>
+<body class="owner-status">
+  <header class="status-header">
+    <a class="brand" href="https://train.nanisummit.app/"><span class="brand-icon" aria-hidden="true">↗</span>Training<span>Vector</span></a>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false"><span id="theme-icon" aria-hidden="true">☾</span><span class="theme-label">Dark mode</span></button>
+  </header>
+  <main>
+    <h1>TrainingVector status</h1>
+    <p id="status-message" role="status">Checking your session…</p>
+    <noscript><p>Enable JavaScript to sign in.</p></noscript>
+    <form id="status-signin" method="post" hidden>
+      <label>Email<input id="status-email" type="email" autocomplete="username" required></label>
+      <label>Password<input id="status-password" type="password" autocomplete="current-password" required></label>
+      <button type="submit" class="primary">Sign in with TrainingVector</button>
+    </form>
+    <div class="status-tools" id="status-tools" hidden>
+      <button class="theme-toggle" id="status-refresh" type="button" hidden>Refresh checks</button>
+      <button class="theme-toggle" id="status-signout" type="button">Sign out</button>
+    </div>
+    <div id="status-report" hidden>
+      <section aria-labelledby="status-users">
+        <h2 id="status-users">Users</h2>
+        <dl class="status-counts">
+          <div><dt>Total accounts</dt><dd id="status-total"></dd></div>
+          <div><dt>New sign-ups in the last 7 days</dt><dd id="status-new"></dd></div>
+        </dl>
+      </section>
+      <section aria-labelledby="status-features-heading">
+        <h2 id="status-features-heading">Feature checks</h2>
+        <p>These checks cover the public app and a sample FIT file. They make no changes to any training records.</p>
+        <ul id="status-features"></ul>
+      </section>
+      <section aria-labelledby="status-providers-heading">
+        <h2 id="status-providers-heading">Providers</h2>
+        <p>Shows app configuration and whether your account has a saved connection. Live sync is checked separately in TrainingVector.</p>
+        <ul id="status-providers"></ul>
+      </section>
+      <section aria-labelledby="status-deployment-heading">
+        <h2 id="status-deployment-heading">Current deployment</h2>
+        <p id="status-deployment"></p>
+        <a id="status-commit" hidden>View commit on GitHub</a>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

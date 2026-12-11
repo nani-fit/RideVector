@@ -15,6 +15,11 @@
         "type": "new",
         "title": "Bug reporting and feedback",
         "text": "Choose Report a bug or send feedback on the shared dashboard or open Feedback in the install guide. The links open an email draft with prompts for bug details or feature ideas."
+      },
+      {
+        "type": "new",
+        "title": "Private operations dashboard",
+        "text": "The site owner can check aggregate account counts, feature checks, saved provider connections, and the current deployment from a private dashboard."
       }
     ]
   },

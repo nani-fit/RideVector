@@ -1,0 +1,122 @@
+import {createRideVectorAuthClient} from './ridevector-auth.js';
+
+const element = id => document.getElementById('status-' + id);
+const form = element('signin');
+const refresh = element('refresh');
+const signout = element('signout');
+const message = element('message');
+const report = element('report');
+
+function renderList(list, values) {
+  list.replaceChildren(...values.map(({name, detail}) => {
+    const item = document.createElement('li');
+    const title = document.createElement('strong');
+    title.textContent = name;
+    item.append(title, ' · ' + detail);
+    return item;
+  }));
+}
+
+function render(data) {
+  element('total').textContent = data.users.total.toLocaleString();
+  element('new').textContent = data.users.newSignups.toLocaleString();
+  renderList(element('features'), data.features.map(feature => ({
+    name: feature.name,
+    detail: (feature.passed ? 'Passed' : 'Failed') + ' · ' + feature.scope,
+  })));
+  renderList(element('providers'), data.providers.map(provider => ({
+    name: provider.name,
+    detail: (provider.configured ? 'Configured' : 'Configuration missing') +
+      ' · ' + (provider.connected ? 'Connected to your account' : 'No saved connection'),
+  })));
+  const {message: title, commit, id} = data.deployment;
+  element('deployment').textContent = [title, commit?.slice(0, 8), id].filter(Boolean).join(' · ')
+    || 'Deployment metadata unavailable';
+  const link = element('commit');
+  link.hidden = !/^[a-f0-9]{40}$/i.test(commit || '');
+  if (!link.hidden) link.href = 'https://github.com/nani-fit/RideVector/commit/' + commit;
+  message.textContent = 'Last checked ' + new Date(data.checkedAt).toLocaleString();
+  report.hidden = false;
+}
+
+if (location.hostname !== 'status.nanisummit.app') {
+  message.textContent = 'Open status.nanisummit.app to sign in.';
+} else if (!window.supabase) {
+  message.textContent = 'Sign-in could not load. Refresh and try again.';
+} else {
+  const client = createRideVectorAuthClient({auth: {detectSessionInUrl: false}});
+
+  async function load() {
+    refresh.disabled = true;
+    signout.disabled = true;
+    report.hidden = true;
+    message.textContent = 'Checking status…';
+    try {
+      const {data: {session}, error} = await client.auth.getSession();
+      if (error) throw error;
+      form.hidden = Boolean(session);
+      element('tools').hidden = !session;
+      refresh.hidden = !session;
+      if (!session) {
+        message.textContent = 'Sign in with your existing TrainingVector account.';
+        return;
+      }
+      const response = await fetch('/api/owner-status', {
+        headers: {Authorization: 'Bearer ' + session.access_token},
+        cache: 'no-store',
+        signal: AbortSignal.timeout(15000),
+      });
+      if (response.status === 403) {
+        refresh.hidden = true;
+        message.textContent = 'This account does not have access.';
+      } else if (response.status === 401) {
+        await client.auth.signOut({scope: 'local'});
+        form.hidden = false;
+        element('tools').hidden = true;
+        message.textContent = 'Your session expired. Sign in again.';
+      } else if (response.ok) {
+        render(await response.json());
+      } else {
+        throw new Error('Could not load status');
+      }
+    } catch {
+      message.textContent = 'Status is temporarily unavailable. Refresh and try again.';
+    } finally {
+      refresh.disabled = false;
+      signout.disabled = false;
+    }
+  }
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const button = form.querySelector('button');
+    button.disabled = true;
+    message.textContent = 'Signing in…';
+    try {
+      const {error} = await client.auth.signInWithPassword({
+        email: element('email').value.trim(),
+        password: element('password').value,
+      });
+      element('password').value = '';
+      if (error) throw error;
+      await load();
+    } catch {
+      message.textContent = 'Sign-in failed. Check your email and password and try again.';
+    } finally {
+      button.disabled = false;
+    }
+  });
+  refresh.addEventListener('click', load);
+  signout.addEventListener('click', async () => {
+    report.hidden = true;
+    signout.disabled = true;
+    const {error} = await client.auth.signOut({scope: 'local'});
+    if (error) {
+      signout.disabled = false;
+      message.textContent = 'Could not sign out. Try again.';
+      return;
+    }
+    await load();
+  });
+  await load();
+}

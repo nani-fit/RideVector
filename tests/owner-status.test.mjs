@@ -44,11 +44,12 @@ test('a signed-in non-owner cannot impersonate the owner or trigger probes', asy
 
 test('the owner receives only aggregate counts and explicit connection flags', async () => {
   const deployment = {commit: 'a'.repeat(40), id: 'deployment'};
+  const whoop = {lastSuccess: '2026-12-10T20:00:00Z', weeklyRuns: 1, weeklyErrors: 0, weeklyPartial: 0, lastError: null, attempts: []};
   const handler = createStatusHandler({
     account: async () => owner,
     query: async (path, {body}) => {
       assert.deepEqual(body, {account_id: owner});
-      return {totalUsers: 12, newSignups: 3, connections: {whoop: true, private: 'ignored'}, email: 'ignored'};
+      return {totalUsers: 12, newSignups: 3, connections: {whoop: true, private: 'ignored'}, providerSync: {whoop, private: 'ignored'}, email: 'ignored'};
     },
     features: async () => [{name: 'FIT import', passed: true, scope: 'Synthetic recording'}],
     deployment: () => deployment,
@@ -58,6 +59,7 @@ test('the owner receives only aggregate counts and explicit connection flags', a
   assert.equal(result.headers['Cache-Control'], 'no-store');
   assert.deepEqual(result.payload.users, {total: 12, newSignups: 3});
   assert.equal(result.payload.providers.find(provider => provider.name === 'WHOOP').connected, true);
+  assert.deepEqual(result.payload.providers.find(provider => provider.name === 'WHOOP').sync, whoop);
   assert.equal(result.payload.providers.length, 5);
   assert.equal(result.payload.features[0].passed, true);
   assert.deepEqual(result.payload.deployment, deployment);

@@ -1,5 +1,5 @@
 // Build injects a content-based cache name and a fixed public-asset allowlist.
-const CACHE="trainingvector-public-022e1bcc5abc8b5c";
+const CACHE="trainingvector-public-d6adc0a73497f4e1";
 const PUBLIC_ASSETS=["/offline.html","/install.html","/privacy.html","/terms.html","/releases.html","/releases.json","/style.css","/pwa.css","/releases.css","/theme.js","/domain.js","/pwa.js","/install-prompt.js","/releases.js","/release-utils.js","/release-playground.js","/imports.js","/rides.js","/fit.js","/workouts.js","/telemetry.js","/duplicates.js","/units.js","/ranges.js","/vendor/fit-file-parser-6.2.7/parser.js","/icon.svg","/icons/icon-180.png","/icons/icon-192.png","/icons/icon-512.png","/manifest.webmanifest","/sample-rides.csv","/images/release-road.jpg"];
 const publicPaths=new Set(PUBLIC_ASSETS);
 const pageAliases={'/install':'/install.html','/releases':'/releases.html','/privacy':'/privacy.html','/terms':'/terms.html'};

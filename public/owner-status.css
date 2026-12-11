@@ -94,3 +94,36 @@
   cursor: pointer;
   font-weight: 700;
 }
+
+.owner-status form.status-error-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  align-items: end;
+  width: 100%;
+  margin-bottom: .75rem;
+}
+.owner-status .status-error-filters select {
+  width: 100%;
+  padding: .7rem;
+  border: 1px solid var(--line);
+  border-radius: .4rem;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+}
+.owner-status .status-error-table {
+  overflow-x: auto;
+  margin-block: .75rem;
+}
+.owner-status .status-error-table table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+.owner-status .status-error-table :is(th, td) {
+  padding: .65rem .55rem;
+  border-bottom: 1px solid var(--line);
+}
+.owner-status .status-error-table :is(th, td):first-child {
+  min-width: 10rem;
+}

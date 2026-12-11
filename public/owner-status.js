@@ -1,3 +1,4 @@
+import {createSyncErrorsView, formatSyncDuration, syncErrorLabels} from './owner-status-errors.js';
 import {createRideVectorAuthClient} from './ridevector-auth.js';
 
 const element = id => document.getElementById('status-' + id);
@@ -18,15 +19,6 @@ function renderList(list, values) {
 }
 
 const outcomeLabels = {success: 'Succeeded', partial: 'Partial', error: 'Failed'};
-const reasonLabels = {
-  authorization: 'Authorization rejected',
-  busy: 'Connection busy or unavailable',
-  rate_limit: 'Rate limit reached',
-  timeout: 'Request timed out',
-  unavailable: 'Provider or storage unavailable',
-  request_failed: 'Sync request failed',
-  incomplete: 'Some data remains to be synced',
-};
 const dateLabel = value => value ? new Date(value).toLocaleString() : 'No successful sync recorded';
 
 function attemptDetail(provider, attempt) {
@@ -37,9 +29,9 @@ function attemptDetail(provider, attempt) {
     labels.push(attempt.items.toLocaleString() + ' ' + units);
   }
   if (Number.isInteger(attempt.durationMs)) {
-    labels.push(attempt.durationMs < 1000 ? attempt.durationMs + ' ms' : (attempt.durationMs / 1000).toFixed(1) + ' s');
+    labels.push(formatSyncDuration(attempt.durationMs));
   }
-  if (attempt.reason) labels.push(reasonLabels[attempt.reason] || 'Sync did not complete');
+  if (attempt.reason) labels.push(syncErrorLabels[attempt.reason] || 'Sync did not complete');
   return labels.join(' · ');
 }
 
@@ -64,7 +56,7 @@ function renderProviders(providers) {
 
     const latest = document.createElement('p');
     latest.textContent = sync?.lastError
-      ? 'Latest error · ' + (reasonLabels[sync.lastError.reason] || 'Sync request failed') + ' · ' + dateLabel(sync.lastError.at)
+      ? 'Latest error · ' + (syncErrorLabels[sync.lastError.reason] || 'Sync request failed') + ' · ' + dateLabel(sync.lastError.at)
       : 'No sync errors recorded in the last 7 days';
     if (sync?.lastError) latest.className = 'provider-sync-error';
     card.append(latest);
@@ -112,8 +104,21 @@ if (location.hostname !== 'status.nanisummit.app') {
   message.textContent = 'Sign-in could not load. Refresh and try again.';
 } else {
   const client = createRideVectorAuthClient({auth: {detectSessionInUrl: false}});
+  const syncErrors = createSyncErrorsView(async (filters, signal) => {
+    const {data: {session}, error} = await client.auth.getSession();
+    if (error || !session) throw new Error('Sign in to see sync errors.');
+    const response = await fetch('/api/owner-status?' + filters, {
+      headers: {Authorization: 'Bearer ' + session.access_token},
+      cache: 'no-store',
+      signal,
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Sync errors are temporarily unavailable.');
+    return data;
+  });
 
   async function load() {
+    syncErrors.clear();
     refresh.disabled = true;
     signout.disabled = true;
     report.hidden = true;
@@ -143,6 +148,7 @@ if (location.hostname !== 'status.nanisummit.app') {
         message.textContent = 'Your session expired. Sign in again.';
       } else if (response.ok) {
         render(await response.json());
+        void syncErrors.load();
       } else {
         throw new Error('Could not load status');
       }
@@ -176,6 +182,7 @@ if (location.hostname !== 'status.nanisummit.app') {
   refresh.addEventListener('click', load);
   signout.addEventListener('click', async () => {
     report.hidden = true;
+    syncErrors.clear();
     signout.disabled = true;
     const {error} = await client.auth.signOut({scope: 'local'});
     if (error) {

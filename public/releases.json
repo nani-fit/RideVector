@@ -25,6 +25,11 @@
         "type": "improved",
         "title": "Provider sync history in private status",
         "text": "The private owner dashboard shows each provider’s last successful sync, recent errors, and individual attempts with their duration and result."
+      },
+      {
+        "type": "improved",
+        "title": "Anonymous sync errors across accounts",
+        "text": "The private owner dashboard can filter sync errors across all accounts by provider, date, and error type. Results include affected-account counts without identifying individual riders."
       }
     ]
   },

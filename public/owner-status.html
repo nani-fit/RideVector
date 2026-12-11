@@ -50,6 +50,26 @@
         <div id="status-providers" class="provider-grid"></div>
         <p class="status-note">History starts with this release. Earlier successful imports and calendar syncs appear where TrainingVector already recorded them. Strava history covers manual imports. WHOOP history covers on-demand data reads.</p>
       </section>
+      <section aria-labelledby="status-all-errors-heading">
+        <h2 id="status-all-errors-heading">All Users sync errors</h2>
+        <p>Filter errors across TrainingVector accounts over the last 30 days. Results show error details and the number of affected accounts.</p>
+        <form id="status-error-filters" class="status-error-filters">
+          <label>Provider<select name="provider"><option value="">All providers</option></select></label>
+          <label>Error type<select name="reason"><option value="">All error types</option></select></label>
+          <label>From (UTC)<input name="from" type="date" required></label>
+          <label>Through (UTC)<input name="through" type="date" required></label>
+          <button class="primary" type="submit">Apply filters</button>
+        </form>
+        <p id="status-error-message" role="status"></p>
+        <div id="status-error-table" class="status-error-table" hidden>
+          <table aria-label="Matching sync errors">
+            <thead><tr><th scope="col">Time (UTC)</th><th scope="col">Provider</th><th scope="col">Error type</th><th scope="col">Duration</th></tr></thead>
+            <tbody id="status-error-rows"></tbody>
+          </table>
+        </div>
+        <button class="theme-toggle" id="status-error-more" type="button" hidden>Load more errors</button>
+        <p class="status-note">Accounts stay anonymous. Cross-account error history starts at rollout.</p>
+      </section>
       <section aria-labelledby="status-deployment-heading">
         <h2 id="status-deployment-heading">Current deployment</h2>
         <p id="status-deployment"></p>

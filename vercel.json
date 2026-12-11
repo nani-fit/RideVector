@@ -4,16 +4,6 @@
   "outputDirectory": "public",
   "rewrites": [
     {
-      "source": "/",
-      "has": [
-        {
-          "type": "host",
-          "value": "status\\.nanisummit\\.app"
-        }
-      ],
-      "destination": "/owner-status.html"
-    },
-    {
       "source": "/api/whoop/:whoopAction",
       "destination": "/api/wahoo/whoop?whoopAction=:whoopAction"
     },
@@ -149,5 +139,18 @@
       "maxDuration": 25,
       "includeFiles": "tests/fixtures/qa-sensors.fit"
     }
-  }
+  },
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "/owner-status.html",
+      "permanent": false,
+      "has": [
+        {
+          "type": "host",
+          "value": "status\\.nanisummit\\.app"
+        }
+      ]
+    }
+  ]
 }
